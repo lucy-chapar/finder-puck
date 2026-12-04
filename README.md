@@ -124,8 +124,9 @@ Z = 0 is the top of the PCB.
   it), a Ø1.4 bore for the charge-LED pipe, a 1.2 mm dimple beside the switch slot marking its ON end (towards 9 o'clock, away from the
   button: the PCM12 closes terminals 1–2 with the knob at the terminal-1 end, and terminal 1 is the grounded
   one), and the 13.5 × 7.5 mm USB-C opening shared with the shell at the parting line.
-- **Cap** (orange): Ø10, 1.5 mm proud, 1.0 mm edge radius, a Ø12.4 flange captive 0.1 mm under the bezel's
-  sleeve (so the cap goes on before the bezel), a
+- **Cap** (orange): Ø10, 1.5 mm proud, 1.0 mm edge radius, a Ø11.8 flange captive 0.1 mm under the bezel's
+  sleeve (so the cap goes on before the bezel; the flange's underside is a 45° cone that keeps 0.35 mm off the
+  panel's FPC where it loops down beside the button), a
   groove for a 9 × 1 mm silicone O-ring that seals against the sleeve's bore (0.8 mm gland, 20 % squeeze;
   the groove's upper wall is 45° so it prints pocket down), and a square pocket that sits on the PTS645 stem
   (a dot of glue keeps it there).
@@ -145,8 +146,9 @@ Z = 0 is the top of the PCB.
 populated board, panel, crystal, battery, motor, antenna, bolts, washers, inserts, the seam seal, the O-ring, the
 door, crystal and lid gaskets and each other, and against proxies
 for what the board model lacks: the mated battery plug (a 6.85 × 5.8 × 4.5 mm PHR-2 housing standing 2 mm out
-of J2's mouth, 2.5 mm from the wall), the two battery wires and the pigtail standing side by side in the
-notch, the FPC's 0.45 mm fold bump under the panel chin, a USB-C plug's 12.35 × 6.5 mm overmold and the GPS
+of J2's mouth, 2.3 mm from the wall), the two battery wires and the pigtail standing side by side in the
+notch, the FPC's loop outside the panel chin (a half-round over the 5.15 mm drop from the glass to the board,
+the most the loop can take), a USB-C plug's 12.35 × 6.5 mm overmold and the GPS
 module at its data-sheet limits (15.6 mm square, 6.8 mm tall, 0.3 mm de-paneling tabs at the PCB corners). The
 result must be 0 interferences. The switch plug's 0.1 mm squeeze into its slot is designed, so it is listed as a
 `squeeze` line rather than counted. The closed door is not checked against the cable-overmold proxy, since the
@@ -273,10 +275,27 @@ footprint. `make_models.py` refuses to overwrite a real model.
 
 - **Nothing has been built yet.** The firmware in [`firmware/`](firmware) drives the GC9A01 and
   builds, but hasn't run on hardware. Its README lists what still needs checking on a real board.
-- **Panel FPC, pin 1:** the board puts pin 1 on the 3 o'clock side after the FPC folds under the glass, derived from
-  the panel drawing's front view. Buy two panels first and confirm with a loupe which face carries the contacts
-  after the fold and where pin 1 lands; if it is mirrored, flip `FPC_PIN1_RIGHT` in `generate_puck.py` and
-  regenerate. The FPC tail (12.24 mm) reaches the pads with about 1 mm to spare at the 4.0 mm panel height.
+- **Panel FPC:** checked against the panel maker's drawing on 2026-12-04
+  ([DM-TFTR128-446 drawing](https://cdn.shopify.com/s/files/1/0264/7629/files/DM-TFTR128-446.png), also page 6 of
+  its [datasheet](https://cdn.shopify.com/s/files/1/0264/7629/files/DM-TFTR128-446_Datasheet.pdf)), so no sample
+  panel is needed before the boards are ordered.
+  - *Pin 1:* the drawing's front, rear and folded views put pin 1 on the right as you face the display with the
+    tail down, and it stays on that side when the tail folds under the glass: the 3 o'clock side, where J3 has
+    pad 1 (`FPC_PIN1_RIGHT`). Adafruit's [1.28″ round display](https://github.com/adafruit/Adafruit-1.28-240x240-Round-Display-PCB)
+    solders this same panel the same way, tail under the glass, with its pad 1 on that side and the same twelve
+    signals in the same order.
+  - *Contact face:* both faces of the fingers are bare (2.0 mm on the display side, 1.7 mm on the back) and every
+    finger has a plated hole, so either face solders. Here the display-side face lies on the pads.
+  - *On the panel itself:* the pin 1 side is where the tail is wider (one stepped corner), with the `A K`
+    backlight pads on its back; a small `12` is printed by the locating hole on the other side.
+  - *Pads and holes:* J3's pads are 0.3 mm longer than the 2.0 mm fingers at each end, as before. Each finger's
+    plated hole takes the solder from above: heat the finger, feed a little solder, and it runs down to the pad.
+    The tail's two Ø1.0 locating holes are 10.0 mm apart but not centred on the fingers: 4.7 mm out on the pin 12
+    side, 5.3 mm on the pin 1 side (the drawing's 1.00 mm from the tab edge; the same on the maker's photos). J3's
+    two Ø1.1 holes now sit under them, so two pins hold the tail in line for tacking. They were 5.0 / 5.0, which
+    with pins through the holes would have pushed every finger 0.3 mm sideways, to within 0.03 mm of the next pad.
+  - *Reach:* the 12.24 mm tail leaves the glass about 5.2 mm above the board and loops down outside the chin to
+    the pads at about 2 mm radius (the tail is 0.13 mm thick), with the locating holes 0.6 mm inside the chin.
 - **GPS footprint:** the SAM-M10Q sits on KiCad's SAM-M8Q footprint, which u-blox lists as pin-compatible.
   The panel's metal frame is closer to the module than u-blox likes (a few dB of margin); the open window compensates.
 - **Battery polarity:** J2 pin 1 is `+`. Many LiPo leads are wired the other way round; check with a meter.
@@ -322,12 +341,12 @@ Everything the puck needs that is not on the JLCPCB-assembled board, for two puc
 US dollars per unit or pack as listed on 2026-10-22, before shipping, tax and duty. Stock moves, so check it at
 order time. AliExpress and Amazon listings go stale; the first column is the spec to buy against.
 
-**Buy the panels first:** pin 1 has to be checked on a real panel (see "Before ordering") before the boards are
-ordered. The rest can be ordered with the boards; the AliExpress lines take longest.
+Everything can be ordered with the boards, the panels included: their pinout, pin 1 side and tail were checked
+against the maker's drawing (see "Before ordering"). The AliExpress lines take longest.
 
 | Part (buy to this spec) | Source | Qty | ~Unit | Lead time | Check when it arrives |
 |---|---|---|---|---|---|
-| 1.28″ GC9A01 round IPS panel, bare, 12-pin 0.7 mm solder FPC (QDtech TFT1281 / ZJY128R-IG01 type) | [DisplayModule DM-TFTR128-446](https://www.displaymodule.com/products/1-28-inch-round-240x240-tft-spi-dm-tftr128-446): its drawing has the footprint's pinout, the 12.24 mm tail and the locating holes 10 mm apart. Modules with a connector, 0.5 mm FPCs and 13-pin panels (Elecrow DIS12824L) do not fit | 4 (the flex soldering and the glass are the fragile steps) | $8.90 | 1–2 weeks | With a loupe: which face carries the contacts after the fold and where pin 1 lands (see "Before ordering"), before the boards are ordered |
+| 1.28″ GC9A01 round IPS panel, bare, 12-pin 0.7 mm solder FPC (QDtech TFT1281 / ZJY128R-IG01 type) | [DisplayModule DM-TFTR128-446](https://www.displaymodule.com/products/1-28-inch-round-240x240-tft-spi-dm-tftr128-446): its drawing has the footprint's pinout, the 12.24 mm tail and the locating holes 10 mm apart (its flex is marked QT-1280H12). Modules with a connector, 0.5 mm FPCs and 13-pin panels (Elecrow DIS12824L) do not fit | 4 (the flex soldering and the glass are the fragile steps) | $8.90 | 1–2 weeks | The tail matches the drawing: 12 fingers, two holes, the wider (stepped) corner and the `A K` pads on the same side (pin 1) |
 | Ø37.5 × 1.0 mm flat mineral watch crystal | [Esslinger 201100](https://www.esslinger.com/watch-crystal-flat-round-standard-mineral-glass-crystal-1mm-thick/), size 37.5 mm (sold in 0.1 mm steps), or [AliExpress 1005003243322308](https://www.aliexpress.com/item/1005003243322308.html), 37.5 mm | 3 | $1.65 | About a week (ships from the US) | Calipers: 37.2–37.8 mm across (the bezel seat is Ø38.0, the land starts at Ø36.3) and 1.0 mm thick |
 | 1S LiPo, 503450 class, at most 34.5 × 52 × 5.3 mm with its protection board, 28 AWG leads about 50 mm long, JST PH 2.0 plug | Amazon [AKZYTUE 503450 1000 mAh](https://www.amazon.com/dp/B0GHR5J34D) (5 × 34 × 52 mm, protection board, PH 2.0, 50 mm leads). Mouser has no 503450 cell, and SparkFun's 1 Ah cell (PRT-13813, at DigiKey) is 5.9 mm thick and obsolete | 3 | $8 | 3–7 days | Meter the plug: `+` must land on J2 pin 1 (marked `+` on the board). If it is reversed, lift each latch with a needle and swap the two crimps |
 | Ø10 mm coin vibration motor, at most 3.4 mm thick, wire leads | [Mouser 485-1201](https://www.mouser.com/ProductDetail/485-1201) (Adafruit 1201, Ø10 × 2.7 mm; also DigiKey 1528-1177-ND) | 3 | $1.95 | In stock, 2–5 days | No more than 3.4 mm thick including its adhesive pad |

@@ -60,7 +60,7 @@ The sources in README's [Shopping list](README.md#shopping-list) still apply; th
 
 | Part | Qty | Notes |
 |---|---|---|
-| 1.28″ GC9A01 round IPS panel, bare, 12-pin 0.7 mm solder FPC (DisplayModule DM-TFTR128-446 type) | 3–4 | **Buy first** and confirm pin 1 against the board before ordering it (README, "Before ordering") |
+| 1.28″ GC9A01 round IPS panel, bare, 12-pin 0.7 mm solder FPC (DisplayModule DM-TFTR128-446 type) | 3–4 | Order with the boards: pin 1, the pinout and the tail were checked against the maker's drawing (README, "Before ordering") |
 | 1S LiPo 503450, at most 34.5 × 52 × 5.3 mm, protection board, JST PH 2.0 plug | 2–3 | Meter the plug: `+` must be on J2 pin 1 (marked `+`). Swap the crimps if not |
 | Ø10 mm coin vibration motor, at most 3.4 mm thick | 2–3 | Buy one with a JST SH 1.0 mm 2-pin plug if you can find it; otherwise solder its leads to half a pre-crimped SH lead and click the contacts into an SHR-02V-S housing on the bench. Polarity does not matter |
 | 915 MHz adhesive flex antenna with a U.FL pigtail of at least 100 mm | 2–3 | Up to about 50 × 12 mm fits on the inside wall (the sealed case needed 7 mm tall) |
@@ -99,8 +99,11 @@ screws' pilot holes are 2.5 mm; if the first screw is very stiff in PETG, open t
 Do this outside the case, so a bad joint is found while everything is still reachable.
 
 1. **Panel:** put the ring on the board (its open side at 6 o'clock, over the FPC pads J3). With the panel face
-   down above the 6 o'clock edge, solder its FPC to J3 (pin 1 as you checked it), then fold the panel over onto
-   the ring's ledge, glass up. The FPC folds under the glass and passes through the ring's gap.
+   down above the 6 o'clock edge, lay its FPC on J3: the tail's wider, stepped corner and the `A K` pads on its
+   back go on the 3 o'clock side (pin 1), and its two holes sit over the board's two holes (two header pins through
+   both hold it while you tack). Check with a loupe that each finger is on its pad, then heat each finger and feed
+   a little solder (its plated hole carries it down to the pad), then fold the panel over onto the ring's ledge,
+   glass up. The FPC makes an easy loop outside the chin, through the ring's gap; do not crease it.
 2. **Plug in** the motor (J5, 2 o'clock), the antenna (J4, next to the LoRa module; always before the radio
    transmits) and the battery (J2, 5 o'clock, after metering its polarity).
 3. **Flash** over USB-C: `cd firmware && pio run -e puck_a -t upload` (and `puck_b` for the other). If the
@@ -145,7 +148,7 @@ needs checking on the first real boards.
 
 `case/proto_case.py` builds the parts from the board's own export and checks them against the populated
 board, the panel, battery, motor, antenna, screws and light pipes, and proxies for the battery plug, the cables in
-the notch, the FPC fold, a USB-C plug and the GPS module at its data-sheet maximum:
+the notch, the FPC's loop outside the chin, a USB-C plug and the GPS module at its data-sheet maximum:
 
     proto case: 77.0 mm across, 17.5 mm tall (face at Z 8.0, bottom at Z -9.5); 0 interference(s)
 

@@ -209,6 +209,7 @@ FLEX_ARC, FLEX_Z, FLEX_T = (15, 90), (-7.2, -0.2), 0.2
 BUTTON = F["button"]
 CAP_D, CAP_BORE, CAP_PROUD, CAP_FLANGE_D = 10.0, 10.6, 1.5, 12.4
 CAP_SOCKET, CAP_SOCKET_DEPTH = 3.7, 1.0     # pocket for the PTS645 stem
+CAP_FOLD_CLEAR = 0.35                        # flange underside to the FPC loop proxy
 # The button bore continues down a sleeve under the bezel's lobe, and a 9 x 1 mm silicone O-ring in a groove on
 # the cap seals against it (gland depth 0.8: 20 % squeeze).  The cap's flange stays captive under the sleeve.
 SLEEVE_R, SLEEVE_Z0, SLEEVE_LEAD = 5.9, 5.2, 0.4   # outer radius, bottom, lead-in
@@ -581,9 +582,17 @@ def make_cap():
     z0 = BUTTON["stem_height"] - CAP_SOCKET_DEPTH          # 4.0: the stem sits in a pocket
     z_top = SLEEVE_Z0 - 0.1                                 # flange top 0.1 mm under the sleeve
     r, rf = CAP_D / 2, CAP_FLANGE_D / 2
+    # The panel's FPC loops down outside the chin, 1.5 mm from the flange.  The flange's underside is a 45-degree
+    # cone that stays CAP_FOLD_CLEAR off the loop proxy (make_fpc_fold) on the side facing the chin, with a 0.2 mm
+    # land at the rim.  It is the same all round, so the cap fits the stem any of the four ways, and it prints
+    # without support pocket down.
+    top = LEDGE_Z + PANEL["fpc_exit"]
+    k = PANEL["chin_reach"] + top / 2 + (top / 2 + CAP_FOLD_CLEAR) * math.sqrt(2) - BUTTON["center"][1]
+    rc, rf = z0 - k, min(rf, z_top - 0.2 - k)              # the cone is z = rho + k
+    assert r < rf and rc < rf, "no room for the cap's flange beside the FPC loop"
     rg, g0, g1 = ORING_GROOVE
-    profile = [(0, z0), (rf, z0), (rf, z_top), (r, z_top), (r, g0), (rg, g0), (rg, g1), (r, g1 + (r - rg)),
-               (r, Z_FACE + CAP_PROUD), (0, Z_FACE + CAP_PROUD)]
+    profile = [(0, z0), (rc, z0), (rf, z_top - 0.2), (rf, z_top), (r, z_top), (r, g0), (rg, g0), (rg, g1),
+               (r, g1 + (r - rg)), (r, Z_FACE + CAP_PROUD), (0, Z_FACE + CAP_PROUD)]
     pts = [V(bx + rr, by, zz) for rr, zz in profile] + [V(bx, by, z0)]
     cap = Part.Face(Part.makePolygon(pts)).revolve(V(bx, by, 0), V(0, 0, 1), 360)
     try:
@@ -802,11 +811,15 @@ def make_notch_cables():
 
 
 def make_fpc_fold():
-    """The FPC's fold beyond the panel chin: a bump PANEL['fold_bump'] thick just under the glass."""
-    r_chin = PANEL["chin_reach"] - BY
-    half = math.degrees(math.asin(PANEL["chin_width"] / 2 / r_chin))
-    a = PANEL["fpc_angle"]
-    return sector(r_chin, r_chin + PANEL["fold_bump"], a - half, a + half, LEDGE_Z - PANEL["fold_bump"], LEDGE_Z)
+    """The FPC's loop beyond the panel chin: the tail leaves the glass PANEL['fpc_exit'] above the panel's
+    underside, turns down outside the chin and comes back along the board to J3.  The proxy is the most the loop
+    can take, a half-round over the whole drop and as wide as the chin; the real loop is about 2 mm in radius."""
+    top = LEDGE_Z + PANEL["fpc_exit"]
+    r = top / 2
+    hw = PANEL["chin_width"] / 2
+    x, y = pt(BX, PANEL["chin_reach"])
+    rod = Part.makeCylinder(r, 2 * hw, V(x - hw, y, r), V(1, 0, 0))
+    return rod.common(board_rect(BX - hw, PANEL["chin_reach"], BX + hw, PANEL["chin_reach"] + r + 1, -1, top + 1))
 
 
 def make_usb_overmold():

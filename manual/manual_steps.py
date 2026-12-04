@@ -80,9 +80,9 @@ BEFORE = (
                 "a washer under each bolt head, the O-ring on the cap, the crystal and lid gaskets, the door slid shut "
                 "and the switch plug pushed fully home. Cut the seam seal with a compass cutter; print "
                 "case/finder_puck_gaskets.svg at 100 % and cut the lid, crystal and door gaskets along it."),
-    ("Panel first", "Buy two panels. Before anything else, look at the flex: after it folds under the glass, pin 1 "
-                    "must land on the 3 o'clock side of the board's pads. If yours is mirrored, the board needs "
-                    "regenerating with FPC_PIN1_RIGHT flipped, not a different fold."),
+    ("Panel", "Pin 1 of the flex is on the side where the tail is wider (one stepped corner), with the A K pads "
+              "on its back. It goes on the 3 o'clock side of the board's pads, and the flex's two holes sit over "
+              "the board's two holes. This matches the panel maker's drawing; no trial fit is needed."),
     ("Battery", "The cell is live whatever the switch does. It is plugged in only after the soldering (step 9), "
                 "and the insulation sheet goes on it before the board. Check the lead's polarity with the meter; "
                 "many cells are wired the other way round."),
@@ -121,11 +121,11 @@ STEPS = (
     dict(scene="s07", parts=[("panel", 1)],
          arrows=[("fpc_from", "fpc_to", "straight")],
          mags=[("s07_mag", "fpc_to", "tl", "pin 1 →")],
-         note="Stand the panel on its chin and lay the flex on the pads: pin 1 on the right as you look from the button side (use the loupe). Tack both ends, solder the 12 fingers, clean with alcohol.", tool="iron"),
+         note="Stand the panel on its chin and lay the flex on the pads: pin 1 on the right as you look from the button side, the flex's two holes over the board's (use the loupe). Tack both ends, then solder the 12 fingers through their plated holes, clean with alcohol.", tool="iron"),
     dict(scene="s08", parts=[],
          arrows=[("fold_from", "fold_to", "curved")],
          mags=[],
-         note="Fold the panel down onto the ledge. The flex bends once, under the glass; never crease it."),
+         note="Fold the panel down onto the ledge. The flex makes one easy loop outside the chin; never crease it."),
     dict(scene="s09", parts=[],
          arrows=[("blead_from", "blead_to", "straight")],
          mags=[("s09_mag_j2", "j2", "tl", "battery  +  –")],

@@ -41,14 +41,16 @@ def at_angle(angle, r):
     return CX + r * math.cos(a), CY - r * math.sin(a)
 
 
-# 1.28" round panel (TFT1281 / ZJY128R-IG01): a 35.6 mm backlight circle with a 2.5 mm chin
+# 1.28" round panel (DisplayModule DM-TFTR128-446 type): a 35.6 mm backlight circle with a 2.5 mm chin
 # on the FPC side (38.1 mm overall), 1.5 mm thick, active circle 32.4 mm.  The panel rests on
-# a ring ledge PANEL_LEDGE_Z above the board so the ESP32 can (3.1 mm) fits under it; the FPC
-# exits at 6 o'clock, folds under the glass and comes down to J3 on the board.
+# a ring ledge PANEL_LEDGE_Z above the board so the ESP32 can (3.1 mm) fits under it.  The FPC leaves the
+# glass at 6 o'clock, about fpc_exit above the panel's underside, loops down outside the chin and comes back
+# along the board to J3.  The 12.24 mm tail has 8.2 mm between the chin and its locating holes, which leaves a
+# loop of about 2 mm radius; it can stand out past the chin by half the drop at most (the case's fold proxy).
 PANEL = {
     "center": [CX, CY], "outline_dia": 35.6, "glass_dia": 35.2, "active_dia": 32.4,
     "chin_width": 14.0, "chin_reach": 56.3, "thickness": 1.5, "fpc_angle": 270,
-    "ledge_z": 4.0, "fold_bump": 0.45, "under_panel_r": 17.8, "max_height_under": 3.5,
+    "ledge_z": 4.0, "fpc_exit": 1.15, "under_panel_r": 17.8, "max_height_under": 3.5,
     "crystal_dia": 37.5, "crystal_thickness": 1.0, "window_dia": 34.8,
 }
 RING_WALL = (17.9, 19.0)                     # the panel ring's wall stands on the board here (0.85 mm printed)
@@ -58,7 +60,8 @@ BOLT_HOLE, BOLT_PAD, BOSS_R = 3.2, 5.4, 4.0   # #4 (2.84 mm) thread-forming or M
 # Notches in the board edge (angle, width, depth): the battery lead and the antenna pigtail come up through the first.
 NOTCHES = [(304, 6.0, 1.5)]      # two 28 AWG battery wires and the U.FL pigtail side by side
 LED_R, LED_ANGLES = 22.0, (225, 135, 45, 315)  # chain order LED1..LED4, clockwise from lower-left
-FPC_TAB = (29.8, 50.6, 42.2, 56.3)          # folded 12 mm FPC and panel chin lie flat here: no parts
+FPC_TAB = (29.8, 50.6, 42.9, 56.3)          # the FPC tail lies flat here, under the panel chin: no parts
+                                             # (the tail is 0.9 mm wider on its pin 1 side, +X)
 MOTOR_POCKET = (62.0, 27.0)                  # coin motor on the shell floor (3 o'clock crescent)
 
 # ref: (x, y, rotation) in mm from the top-left of the board's bounding box.
@@ -71,12 +74,13 @@ PLACEMENT = {
     "U2": (40.5, 36.0, 180),
     "J1": (68.15, 36.0, 90),
     "J4": (56.0, 47.5, 0),    # outside the ring wall; rotation chosen so pad 1 faces U2's ANT pad
-    # Panel FPC pads 3.6 mm inboard of the glass chin; the face button at 6 o'clock.
-    "J3": (36.0, 52.0, 0),
+    # Panel FPC: finger centreline 3.6 mm inboard of the panel's chin edge (pads from 4.9 to 2.3 mm inboard),
+    # so the tail's locating holes land 0.6 mm inside the chin and the loop stays easy; the face button at 6 o'clock.
+    "J3": (36.0, 52.7, 0),
     "SW1": (36.0, 64.0, 0),
     # Battery lead out at about 290 degrees, power switch knob at 245, motor connector at 2 o'clock
     # next to its lead hole; the motor itself sits on the shell floor.
-    "J2": (47.0, 60.5, 0),    # 5.6 mm from the wall so the PH plug fits in front of it
+    "J2": (47.5, 60.5, 0),    # 5.6 mm from the wall so the PH plug fits in front of it; housing 0.5 mm right of the FPC loop
     "SW2": (21.9, 66.2, -25), # as far out as the edge clearance allows: the knob reaches the wall
     "J5": (63.5, 22.5, 0),
     "H5": (55.4, 22.6, 90),   # slot for the motor lead and its crimped SH plug, between LED3 and Q1

@@ -297,12 +297,23 @@ def flatten(lib, name):
     return base
 
 
-# 1.28" GC9A01 panel FPC, from the QDtech TFT1281 / DisplayModule DM-TFTR128-446 drawing:
-# 12 fingers at 0.7 mm pitch (7.7 mm span), 0.35 mm wide, 2.0 mm long, two dia 1.0 mm
-# locating holes 10.0 mm apart, tail 12.24 mm from the glass edge, folded under the glass.
+# 1.28" GC9A01 panel FPC, from the panel drawing (DisplayModule DM-TFTR128-446; the sheet Adafruit publishes for
+# the panel on its 6178 breakout is the same drawing): 12 fingers at 0.7 mm pitch (7.7 mm span), 0.35 mm wide,
+# 2.0 mm long from the tail end, on an 11.4 mm tab; tail 12.24 mm from the panel's chin, 0.13 mm thick.
+# Seen from the display side with the tail at the bottom, pin 1 is on the right, and it stays there when the
+# tail folds under the glass (the drawing's folded view; Adafruit's board has its pad 1 on that side too).
+# Both faces of the fingers are bare and each finger has a plated hole, so either face solders.
+# Footprint origin: the centre of the fingers.  The tail end is at Y -1.0 and the tail comes from +Y.
 FPC_PITCH, FPC_PINS = 0.70, 12
-FPC_PAD = (0.40, 2.60)            # a little longer than the 2.0 mm fingers for drag soldering
-FPC_HOLE_X, FPC_HOLE_Y, FPC_HOLE_D = 5.0, 3.0, 1.1   # panel drawing: holes ~3 mm behind the finger centreline
+FPC_PAD_W = 0.40                  # the fingers are 0.35 wide
+FPC_PAD_Y = (-1.3, 1.3)           # 0.3 mm past each end of the 2.0 mm fingers; the iron heats each finger from above
+                                  # and its plated hole carries the solder down (pads reaching 1 mm further out, as on
+                                  # Adafruit's board, block the escape routes between the pads and R3/R4)
+# The tail's two dia 1.0 locating holes are 10.0 mm apart, 3.07 mm behind the finger centreline, and NOT centred
+# on the fingers: the drawing puts one 1.00 mm from the pin 12 edge of the tab, which is 4.7 mm from the middle
+# on the pin 12 side and 5.3 mm on the pin 1 side (4.73 / 5.27 measured on the drawing, 4.76 / 5.27 on a photo).
+FPC_HOLE_X = (4.7, 5.3)           # (pin 12 side, pin 1 side)
+FPC_HOLE_Y, FPC_HOLE_D = 3.0, 1.1
 FPC_PIN1_RIGHT = True             # pin 1 on +X when the tail enters from +Y and folds toward -Y
 
 
@@ -311,28 +322,32 @@ def lcd_fpc_footprint():
     gk.FP_LIB = FP_LIB
     fp = gk.Footprint(
         "LCD_FPC_12P_P0.70mm_Solder",
-        "Hand-solder pads for a 12-pin 0.7 mm pitch LCD FPC (1.28in GC9A01 round panel, "
-        "QDtech TFT1281 / ZJY128R-IG01). Pin 1 on +X; two dia 1.0 mm FPC locating holes.",
+        "Hand-solder pads for a 12-pin 0.7 mm pitch LCD FPC (1.28in GC9A01 round panel, DisplayModule "
+        "DM-TFTR128-446 type). Pin 1 on +X; the pads reach 0.3 mm past each end of the fingers; two NPTH "
+        "holes under the tail's dia 1.0 mm locating holes (4.7 mm out on the pin 12 side, 5.3 mm on the pin 1 side).",
         "FPC 0.7mm 12 pin solder GC9A01 1.28 round LCD")
     span = FPC_PITCH * (FPC_PINS - 1)
+    side = 1 if FPC_PIN1_RIGHT else -1      # which way the pin 1 side of the tail points
+    pad_y, pad_len = (FPC_PAD_Y[0] + FPC_PAD_Y[1]) / 2, FPC_PAD_Y[1] - FPC_PAD_Y[0]
     for i in range(1, FPC_PINS + 1):
-        x = span / 2 - FPC_PITCH * (i - 1)
-        if not FPC_PIN1_RIGHT:
-            x = -x
-        fp.body.append('  (pad %s smd rect (at %s 0) (size %s %s) (layers "F.Cu" "F.Mask") (tstamp %s))\n' % (
-            q(str(i)), f(x), f(FPC_PAD[0]), f(FPC_PAD[1]), uid("fpcpad%d" % i)))
-    for x in (-FPC_HOLE_X, FPC_HOLE_X):
+        x = side * (span / 2 - FPC_PITCH * (i - 1))
+        fp.body.append('  (pad %s smd rect (at %s %s) (size %s %s) (layers "F.Cu" "F.Mask") (tstamp %s))\n' % (
+            q(str(i)), f(x), f(pad_y), f(FPC_PAD_W), f(pad_len), uid("fpcpad%d" % i)))
+    for x in (-side * FPC_HOLE_X[0], side * FPC_HOLE_X[1]):
         fp.body.append('  (pad "" np_thru_hole circle (at %s %s) (size %s %s) (drill %s) (layers "*.Cu" "*.Mask") (tstamp %s))\n' % (
             f(x), f(FPC_HOLE_Y), f(FPC_HOLE_D), f(FPC_HOLE_D), f(FPC_HOLE_D), uid("fpchole%s" % x)))
-    # Folded tab (11.4 mm wide contact end) and where the fold meets the glass edge.
-    fp.rect(-5.7, -1.4, 5.7, 3.6, "F.Fab", 0.1)
-    fp.line(-5.12, 4.2, 5.12, 4.2, "F.Fab", 0.1)
-    fp.text("user", "FPC FOLD / GLASS EDGE", 0, 5.0, "F.Fab", size=0.7, thick=0.1)
-    fp.rect(-6.0, -1.9, 6.0, 2.8, "F.CrtYd", 0.05)
-    p1 = span / 2 if FPC_PIN1_RIGHT else -span / 2
-    fp.text("user", "1", p1 + 1.3, 1.9, "F.SilkS", size=0.8, thick=0.15)      # between the pad ends and the holes
-    fp.text("user", "12", -p1 - 1.5, 1.9, "F.SilkS", size=0.8, thick=0.15)
-    fp.text("reference", "REF**", 0, -3.4, "F.SilkS", size=0.8, thick=0.15)
+    # The tail as it lies on the board: the 11.4 mm contact tab from the tail end, widening by 0.9 mm on the
+    # pin 1 side behind it, as far as the panel's chin, where the tail loops up to the glass.
+    tail = [(-5.7, -1.0), (5.7, -1.0), (5.7, 1.5), (6.6, 3.2), (6.6, 3.6), (-5.7, 3.6)]
+    tail = [(side * x, y) for x, y in tail]
+    for (x1, y1), (x2, y2) in zip(tail, tail[1:] + tail[:1]):
+        fp.line(x1, y1, x2, y2, "F.Fab", 0.1)
+    fp.text("user", "GLASS EDGE: FPC LOOPS UP", 0, 4.4, "F.Fab", size=0.7, thick=0.1)
+    fp.rect(-6.0, FPC_PAD_Y[0] - 0.6, 6.0, 2.8, "F.CrtYd", 0.05)
+    p1 = side * span / 2
+    fp.text("user", "1", p1 + side * 1.3, 1.9, "F.SilkS", size=0.8, thick=0.15)    # beside the pads, short of the holes
+    fp.text("user", "12", -p1 - side * 1.5, 1.9, "F.SilkS", size=0.8, thick=0.15)
+    fp.text("reference", "REF**", 0, FPC_PAD_Y[0] - 2.1, "F.SilkS", size=0.8, thick=0.15)
     fp.text("value", "LCD_FPC_12P_P0.70mm_Solder", 0, 6.2, "F.Fab", size=0.7, thick=0.1)
     fp.write()
     path = os.path.join(FP_LIB, "LCD_FPC_12P_P0.70mm_Solder.kicad_mod")
@@ -570,7 +585,7 @@ def build_schematic(libs):
         "LED1-LED4 strobe as a beacon; the motor pulses faster as the partner gets closer.\n"
         "Power: 1S LiPo on J2, charged from USB-C by U6 (state on IO6, USB on IO15); SW2 turns on Q3, which feeds VSYS; U7 makes 3.3 V.\n"
         "Flash over USB-C (native USB). Hold SW1 (IO0) while plugging in to force download mode.\n"
-        "J3 pin 1 is on the 3 o'clock side after the FPC folds under the glass: CONFIRM on a sample panel.",
+        "J3 pin 1 is on the 3 o'clock side after the FPC folds under the glass (panel drawing, folded view).",
         grid(complete_x), grid(y), size=1.27)
     # ERC: supplies that come from off-board or through the power switch.
     for i, net in enumerate(FLAGGED):

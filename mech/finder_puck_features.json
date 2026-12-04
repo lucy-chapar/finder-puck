@@ -12,7 +12,7 @@
  },
  "battery_connector": {
   "center": [
-   47.0,
+   47.5,
    60.5
   ],
   "exit_angle": 290,
@@ -87,7 +87,7 @@
  "fpc_tab": [
   29.8,
   50.6,
-  42.2,
+  42.9,
   56.3
  ],
  "gps": {
@@ -164,8 +164,8 @@
   "chin_width": 14.0,
   "crystal_dia": 37.5,
   "crystal_thickness": 1.0,
-  "fold_bump": 0.45,
   "fpc_angle": 270,
+  "fpc_exit": 1.15,
   "glass_dia": 35.2,
   "ledge_z": 4.0,
   "max_height_under": 3.5,
@@ -567,29 +567,29 @@
   },
   "J2": {
    "courtyard": [
-    42.400001,
+    42.900001,
     55.400001,
-    51.599999,
+    52.099999,
     65.599999
    ],
    "footprint": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
    "height": 4.5,
    "rot": 0.0,
-   "x": 47.0,
+   "x": 47.5,
    "y": 60.5
   },
   "J3": {
    "courtyard": [
     30.000000999999997,
-    50.10000099999999,
+    50.80000100000001,
     41.999999,
-    54.799999000000014
+    55.499999
    ],
    "footprint": "FinderPuck:LCD_FPC_12P_P0.70mm_Solder",
    "height": 0.5,
    "rot": 0.0,
    "x": 36.0,
-   "y": 52.0
+   "y": 52.69999999999999
   },
   "J4": {
    "courtyard": [
