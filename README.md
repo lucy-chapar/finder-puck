@@ -283,23 +283,34 @@ footprint. `make_models.py` refuses to overwrite a real model.
 - **Antenna:** an adhesive flex antenna for 915 MHz no larger than 48 × 7 mm with a U.FL pigtail of at least
   100 mm (2J 2JF0515P, 39.9 × 7 mm, fits); its cable end goes at 3 o'clock and the pigtail runs along the floor to
   the notch at 304° and up to J4. Always connect it to J4 before the radio transmits.
-- **Factory parts:** the LoRa module is now the Ai-Thinker Ra-01H (C503593, an extended part JLCPCB stocks), so
-  nothing is consigned; the SAM-M10Q is stocked too (C5443880). The Ra-01H has no line in the rotation table:
-  check its pin 1 (ANT, the corner nearest the U.FL) in the preview. The BOM's LCSC column is filled for everything else: the named parts, and the passives by value
-  and package (Samsung MLCCs and UNI-ROYAL 1 % resistors, checked on jlcpcb.com on 2026-10-20). All are
-  JLCPCB basic parts except the 150 kΩ 0402 (C25755) and the 27 Ω 0805 (C17594), which have no basic
-  equivalent, and the connectors, LEDs and ICs, which are extended. The CPL adds JLCKicadTools' rotation
-  corrections (SOT-23 −90°, USB-C shell 180°, WS2812B-2020 90°, JST PH 180°; its table was checked on
-  2026-10-20, and the tool is deprecated in favour of JLCPCB's Fabrication Toolkit, which carries the same
-  table). The JST SH (J5) is not in that table: 180° is assumed because KiCad draws both horizontal JST
-  footprints the same way, so confirm it in the preview along with pin 1 of every polarised part, especially
-  U2–U5. Gerbers, drills and the CPL share the drill/place origin. Order with JLCPCB's standard 0.3 mm minimum via hole (the vias are 0.3/0.5 mm) and edge rails; tell them the switch knob (2 mm at 245°)
-  protrudes past the round outline and that the notch at 304° is intended.
+- **Factory parts:** the LoRa module is the Ai-Thinker Ra-01H (C503593, an extended part JLCPCB stocks), so
+  nothing is consigned. The SAM-M10Q (C5443880) was out of stock at JLCPCB on 2026-12-04, and so was the
+  SAM-M8Q: either get it into the order through JLCPCB's Global Sourcing or pre-order first, or set U3 to
+  "Do not place" and solder a distributor's module by hand with hot air (LGA, pads under the body). The BOM's
+  LCSC column is filled for everything else: the named parts, and the passives by value and package (Samsung
+  MLCCs and UNI-ROYAL 1 % resistors, checked on jlcpcb.com on 2026-10-20). All are JLCPCB basic parts except the
+  150 kΩ 0402 (C25755) and the 27 Ω 0805 (C17594), which have no basic equivalent, and the connectors, LEDs and
+  ICs, which are extended. The ESP32-S3 module, the two LGA sensors and the WS2812B-2020s are Standard PCBA
+  only, so JLCPCB does not offer its Economic service for this board.
+- **Placement file:** JLCPCB places each part by its own (EasyEDA) footprint for the LCSC number, whose zero
+  rotation and origin differ from KiCad's for some parts. `CPL_FIX` in `tools/puck_board.py` corrects them per
+  footprint: SOT-23 180°, SOT-23-5 −90°, the Ra-01H −90°, the LIS2MDL −90°, the USB-C origin 1.57 mm back
+  towards its pins and the ESP32-S3 origin 3.65 mm towards its pad field. These were derived on 2026-12-04 by
+  matching the pads of JLCPCB's footprint for every LCSC part in the BOM against this board's pads by pin number;
+  with them every assembled part lands within 0.25 mm of its pads with pin 1 where the board has it (D2, J4 and
+  SW1 number their pins differently there and were checked by pin name and shape). The older JLCKicadTools
+  table (SOT-23 −90°, USB-C 180°, WS2812B-2020 90°, JST PH 180°) puts the transistors, USB-C, LEDs and both JST
+  connectors wrong for these parts. The corrections belong to the LCSC parts, not the packages: re-derive a
+  line when a part number changes. Gerbers, drills and the CPL share the drill/place origin. Order with
+  JLCPCB's standard 0.3 mm minimum via hole (the vias are 0.3/0.5 mm); tell them the switch knob (2 mm at
+  245°) protrudes past the round outline and that the notch at 304° is intended.
 - **Bolts:** M2.5 × 12 socket cap, aluminium (non-magnetic, matters for the compass 7 mm from one of them),
   into Ruthex RX-M2.5x5.7 inserts (Ø4.6 knurl, 4.0 mm hole; the shell has 4.2). Print a hole coupon
   (4.1/4.2/4.3 mm) before trusting the insert holes.
-- **Factory assembly:** JLCPCB's preview usually needs part rotations corrected. J3 (the panel) is soldered by
-  hand; TP1–TP8 and H1–H5 are not parts. Match parts by the manufacturer numbers in the BOM.
+- **Factory assembly:** with `CPL_FIX` the preview should need no turns. Still check pin 1 of U1–U7, the
+  LEDs' marked corner, Q1–Q3 and the connectors before paying; if one is wrong, fix its line in `CPL_FIX` and
+  regenerate rather than turning it in the preview, so the next order gets it too. J3 (the panel) is soldered
+  by hand; TP1–TP8 and H1–H5 are not parts. Match parts by the manufacturer numbers in the BOM.
 - **Crystal:** Ø37.5 × 1.0 mm flat mineral watch crystal (sold in 0.1 mm steps); it bears on a 0.6 mm land.
 - **Battery:** a 503450 cell with 28 AWG leads (the notch and the bay above the cell are sized for that); put a
   0.2 mm PET or Kapton sheet between the cell and the board.

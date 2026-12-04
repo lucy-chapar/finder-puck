@@ -1110,18 +1110,21 @@ PASSIVES = {
     ("100k", "R_0402_1005Metric"): ("UNI-ROYAL 0402WGF1003TCE", "C25741"),
     ("27", "R_0805_2012Metric"): ("UNI-ROYAL 0805W8F270JT5E", "C17594"),      # extended: no basic 27 ohm 0805 1%
 }
-# JLCPCB's zero-rotation reference differs from KiCad's for these packages.  The values are the
-# matching lines of JLCKicadTools' cpl_rotations_db.csv (^SOT-23 -90, ^USB_C_Receptacle_HRO_TYPE-C-31-M-12 180,
-# ^LED_WS2812B-2020_PLCC4_2.0x2.0mm 90, ^JST_PH_S 180; checked 2026-10-20, the tool is since deprecated in
-# favour of JLCPCB's Fabrication Toolkit, which carries the same table), added to KiCad's rotation for
-# top-side parts, as that tool does.  The table has no line for the JST SH: 180 is assumed because KiCad
-# draws both horizontal JST footprints the same way (tails at -Y, mouth at +Y).  Confirm pin 1 of every
-# polarised part in the JLCPCB preview on the first order; U2, U3, U4, U5 and J5 have no entry and need
-# the same look.
-ROTATION_FIX = {
-    "SOT-23": -90, "SOT-23-5": -90, "USB_C_Receptacle_HRO_TYPE-C-31-M-12": 180,
-    "LED_WS2812B-2020_PLCC4_2.0x2.0mm": 90, "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": 180,
-    "JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal": 180,   # not in the table: by analogy with the PH, unconfirmed
+# JLCPCB places each part by its own (EasyEDA) footprint for the LCSC number, whose zero rotation and origin
+# differ from KiCad's for some parts: (degrees added to KiCad's rotation, offset in mm of JLCPCB's origin from
+# KiCad's in the footprint's own frame, X right and Y down as in the footprint editor).  Derived on 2026-12-04
+# by matching the pads of JLCPCB's footprint for each LCSC part in the BOM against this board's pads by pin
+# number, which is what their placement preview shows: with these, every assembled part lands within 0.25 mm
+# of its pads with pin 1 where the board has it.  The older JLCKicadTools table (SOT-23 -90, USB-C 180,
+# WS2812B-2020 90, JST PH 180) put the transistors, USB-C, LEDs and both JST connectors wrong for these parts.
+# The corrections belong to the LCSC parts, not the packages: re-check them when a part number changes.
+CPL_FIX = {
+    "SOT-23": (180, 0.0, 0.0),                                  # AO3400A C20917, AO3401A C15127
+    "SOT-23-5": (-90, 0.0, 0.0),                                # MCP73831 C424093, AP2112K C51118
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": (0, 0.0, -1.57),     # C165948: origin 1.57 mm back, towards the pins
+    "Ai-Thinker-Ra-01-LoRa": (-90, 0.0, 0.0),                   # Ra-01H C503593 (pin 1 ANT)
+    "LGA-12_2x2mm_P0.5mm": (-90, 0.0, 0.0),                     # LIS2MDL C919695
+    "ESP32-S3-WROOM-1": (0, 0.0, 3.65),                         # C2913198: origin at the pad field, not the can
 }
 
 
@@ -1183,6 +1186,29 @@ def write_features(board):
 HAND_SOLDERED = gp.NOT_ASSEMBLED   # panel FPC pads, test pads and mounting holes: not placed
 
 
+def write_cpl(fab):
+    """Pick-and-place in the column names JLCPCB expects, with CPL_FIX applied."""
+    import csv
+    pos = os.path.join(tempfile.gettempdir(), gp.NAME + "_pos.csv")
+    gk.run([gk.KICAD_CLI, "pcb", "export", "pos", "-o", pos, "--format", "csv", "--units", "mm",
+            "--side", "front", "--use-drill-file-origin", gp.PCB_FILE])
+    rows = list(csv.DictReader(open(pos)))
+    fp_of = {ref: fp_id.split(":")[1] for ref, _, _, fp_id, _ in gp.PARTS}
+    with open(os.path.join(fab, gp.NAME + "_cpl.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for r in rows:
+            if r["Ref"] in HAND_SOLDERED:
+                continue
+            turn, ox, oy = CPL_FIX.get(fp_of[r["Ref"]], (0, 0.0, 0.0))
+            a = math.radians(float(r["Rot"]))     # the position file's Y points up; the offset's Y points down
+            x = float(r["PosX"]) + ox * math.cos(a) + oy * math.sin(a)
+            y = float(r["PosY"]) + ox * math.sin(a) - oy * math.cos(a)
+            rot = (float(r["Rot"]) + turn) % 360
+            w.writerow([r["Ref"], "%.6fmm" % x, "%.6fmm" % y, "Top", "%g" % rot])
+    os.remove(pos)
+
+
 def export_outputs():
     import csv
     docs, fab = os.path.join(gp.PROJ, "docs"), os.path.join(gp.PROJ, "fab")
@@ -1200,21 +1226,7 @@ def export_outputs():
         for name in sorted(os.listdir(work)):
             zf.write(os.path.join(work, name), name)
     shutil.rmtree(work)
-    # Pick-and-place, in the column names JLCPCB expects.
-    pos = os.path.join(tempfile.gettempdir(), gp.NAME + "_pos.csv")
-    gk.run([gk.KICAD_CLI, "pcb", "export", "pos", "-o", pos, "--format", "csv", "--units", "mm",
-            "--side", "front", "--use-drill-file-origin", gp.PCB_FILE])
-    rows = list(csv.DictReader(open(pos)))
-    fp_of = {ref: fp_id.split(":")[1] for ref, _, _, fp_id, _ in gp.PARTS}
-    with open(os.path.join(fab, gp.NAME + "_cpl.csv"), "w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
-        for r in rows:
-            if r["Ref"] in HAND_SOLDERED:
-                continue
-            rot = (float(r["Rot"]) + ROTATION_FIX.get(fp_of[r["Ref"]], 0)) % 360
-            w.writerow([r["Ref"], r["PosX"] + "mm", r["PosY"] + "mm", "Top", "%g" % rot])
-    os.remove(pos)
+    write_cpl(fab)
     # BOM grouped by value and footprint.
     groups = {}
     for ref, _, value, fp_id, _ in gp.PARTS:

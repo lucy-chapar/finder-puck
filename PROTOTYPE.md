@@ -42,14 +42,16 @@ Everything else (parts, pins, outline, bolt positions) is as before, so `firmwar
 Upload from `fab/`: `finder_puck_gerbers.zip`, `finder_puck_bom.csv`, `finder_puck_cpl.csv`.
 
 - 4 layers, 1.6 mm, 72 mm round with one edge notch (at about 5 o'clock) and the slot at 2 o'clock. Tell them the
-  power switch's knob overhangs the edge at about 8 o'clock on purpose. Vias are 0.3 mm holes, JLCPCB's standard
+  power switch's knob overhangs the edge at about 7 o'clock on purpose. Vias are 0.3 mm holes, JLCPCB's standard
   minimum (no surcharge).
-- PCBA: top side only. Order 5 boards and assemble 2, or 3 if you want a spare for the fiddly panel soldering.
+- PCBA: top side only, **Standard** PCBA (the ESP32-S3 module, the LGA sensors and the 2020 LEDs rule out
+  Economic). Order 5 boards and assemble 2, or 3 if you want a spare for the fiddly panel soldering.
 - Every part on the BOM has an LCSC number. Check stock on the day; extended parts carry JLCPCB's small
-  per-part fee.
-- In the placement preview, check pin 1 of U2 (Ra-01H: pin 1 is ANT, the corner nearest the U.FL J4), U3, U4,
-  U5, J5 and the WS2812s. The Ra-01H has no entry in the rotation table, so it is the one most likely to be
-  turned wrong.
+  per-part fee. On 2026-12-04 the SAM-M10Q GPS (U3, C5443880) was out of stock: bring it in through JLCPCB's
+  Global Sourcing first, or set U3 to "Do not place" and fit a distributor's module by hand with hot air.
+- The CPL already carries JLCPCB's own rotations and origins for these LCSC parts (`CPL_FIX`, see README
+  "Before ordering"), so the placement preview should need no turns. Still look at pin 1 of U1–U7 (the Ra-01H's
+  pin 1 is ANT, the corner nearest the U.FL J4), the LEDs' marked corner, Q1–Q3 and the connectors before paying.
 - J3 (the panel), TP1–TP8 and H1–H5 are not assembled parts.
 
 ### Parts to buy for two pucks
@@ -121,7 +123,7 @@ Do this outside the case, so a bad joint is found while everything is still reac
 4. **Battery:** foam tape on the floor, Kapton on the top of the cell, cell in the middle of the floor with its
    long side running 12 to 6 o'clock and its wires towards 5 o'clock.
 5. **Board:** lower the tested board-and-panel onto the four bosses, USB-C at 3 o'clock, the switch knob into the
-   slot at 8 o'clock. The motor plug comes up through the slot at 2 o'clock, the battery wires and the antenna
+   slot at 7 o'clock. The motor plug comes up through the slot at 2 o'clock, the battery wires and the antenna
    pigtail through the notch at 5 o'clock. Plug them in (J5, J2, J4).
 6. **Lid:** drop the cap into its bore from the inside of the lid, then lay the lid into the rebate at the top of
    the wall, button over the button. Its window lip holds the panel down and its skirt keeps the ring centred.
