@@ -127,10 +127,10 @@ INSERT_SINK_D, INSERT_SINK = 4.6, 0.3    # room for the melt the insert pushes u
 INSERT_OD, INSERT_L = 3.5, 5.7
 # Display stack.
 LEDGE_Z = PANEL["ledge_z"]       # panel underside, 4.0
-PANEL_T = PANEL["thickness"]     # 1.5
+PANEL_T = PANEL["thickness"]     # 1.6
 GASKET = 0.2                     # a 0.3 mm foam gasket, modelled compressed so the lip preloads it
-Z_PANEL_TOP = LEDGE_Z + PANEL_T  # 5.5
-Z_CRYSTAL = Z_PANEL_TOP + GASKET # 5.7
+Z_PANEL_TOP = LEDGE_Z + PANEL_T  # 5.6
+Z_CRYSTAL = Z_PANEL_TOP + GASKET # 5.8
 CRYSTAL_D, CRYSTAL_T = PANEL["crystal_dia"], PANEL["crystal_thickness"]   # 37.5 x 1.0
 Z_CRYSTAL_TOP = Z_CRYSTAL + CRYSTAL_T   # 6.7
 CRYSTAL_GASKET = 0.2             # a 0.3 mm die-cut foam ring on the glass under the lip, modelled compressed
@@ -812,8 +812,9 @@ def make_notch_cables():
 
 def make_fpc_fold():
     """The FPC's loop beyond the panel chin: the tail leaves the glass PANEL['fpc_exit'] above the panel's
-    underside, turns down outside the chin and comes back along the board to J3.  The proxy is the most the loop
-    can take, a half-round over the whole drop and as wide as the chin; the real loop is about 2 mm in radius."""
+    underside, folds back under the panel outside the chin and runs to J3 near 12 o'clock.  The proxy is the most
+    the loop can take, a half-round from the board to the glass, as wide as the chin; the real loop stands from
+    Z 3.6 to the glass and reaches about 2.3 mm past the chin (the board's FPC_FOLD)."""
     top = LEDGE_Z + PANEL["fpc_exit"]
     r = top / 2
     hw = PANEL["chin_width"] / 2

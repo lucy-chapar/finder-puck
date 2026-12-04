@@ -58,6 +58,7 @@ R0402 = "Resistor_SMD:R_0402_1005Metric"
 C0402 = "Capacitor_SMD:C_0402_1005Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
+J3_FP = "FPC_HDGC_0.5K-DX-15PWB_1x15-1MP_P0.50mm_Bottom"   # the panel connector (lcd_fpc_footprint)
 
 GND = "GND"
 V3 = "+3V3"
@@ -130,11 +131,13 @@ PARTS = [
         "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DN", "B7": "USB_DN"}),
     ("J2", "Connector_Generic:Conn_01x02", "LiPo 1S", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal", {
         1: "VBAT", 2: GND}),
-    # 1.28" 240x240 GC9A01 round IPS panel (QDtech TFT1281 / ZJY128R-IG01 class); its 12-pin
-    # 0.7 mm FPC folds under the glass and is soldered to these pads by hand.
-    ("J3", "Connector_Generic:Conn_01x12", "GC9A01 1.28in round LCD", LIB + ":LCD_FPC_12P_P0.70mm_Solder", {
-        1: GND, 2: "BL_K", 3: "BL_A", 4: V3, 5: GND, 6: GND, 7: "LCD_DC", 8: "LCD_CS",
-        9: "LCD_SCK", 10: "LCD_MOSI", 11: "LCD_RST", 12: GND}),
+    # 1.28" 240x240 GC9A01A round IPS panel, BuyDisplay ER-TFT1.28-3 (no touch): its 15-pin 0.5 mm FPC folds
+    # under the glass and plugs into J3, a bottom-contact connector the assembler places.  The panel's pin 1
+    # meets J3's pin 15 (see FPC_PIN1_ON), so J3's pins run in reverse of the panel's: panel 1 GND, 2 LEDK,
+    # 3 LEDA, 4 VDD, 5 RS (D/C), 6 CS, 7 SCL, 8 SDA, 9 RESET, 11 GND; 10 and 12-15 are the touch panel's.
+    ("J3", "Connector_Generic:Conn_01x15", "ER-TFT1.28-3 FPC", LIB + ":" + J3_FP, {
+        15: GND, 14: "BL_K", 13: "BL_A", 12: V3, 11: "LCD_DC", 10: "LCD_CS",
+        9: "LCD_SCK", 8: "LCD_MOSI", 7: "LCD_RST", 5: GND}),
     ("J4", "Connector:Conn_Coaxial", "U.FL 915MHz", "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical", {
         1: "LORA_ANT", 2: GND}),
     ("J5", "Connector_Generic:Conn_01x02", "Vibration motor", "Connector_JST:JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal", {
@@ -156,12 +159,12 @@ PARTS = [
     ("R10", "Device:R", "100k", R0402, {1: "BAT_SENSE", 2: GND}),
     ("R11", "Device:R", "100", R0402, {1: "MOTOR", 2: "MOTOR_G"}),
     ("R12", "Device:R", "100k", R0402, {1: "MOTOR_G", 2: GND}),
-    # Backlight: two parallel white LEDs (Vf ~3.0 V) fed from the battery rail through R13,
-    # switched low-side by Q2 with PWM on LCD_BL.  Fed from VSYS, not +3V3, so the PWM
-    # ripple stays off the rail that feeds the radio and GPS.
+    # Backlight: two parallel white LEDs (Vf 2.9-3.1 V, 30 mA typical, 40 mA most) fed from the battery rail
+    # through R13, switched low-side by Q2 with PWM on LCD_BL: 33 ohm gives at most 39 mA from a full cell.
+    # Fed from VSYS, not +3V3, so the PWM ripple stays off the rail that feeds the radio and GPS.
     ("Q2", "Transistor_FET:AO3400A", "AO3400A", "Package_TO_SOT_SMD:SOT-23", {
         1: "BL_G", 2: GND, 3: "BL_K"}),
-    ("R13", "Device:R", "27", "Resistor_SMD:R_0805_2012Metric", {1: "VSYS", 2: "BL_A"}),
+    ("R13", "Device:R", "33", "Resistor_SMD:R_0805_2012Metric", {1: "VSYS", 2: "BL_A"}),
     ("R14", "Device:R", "1k", R0402, {1: "LCD_BL", 2: "BL_G"}),
     ("R15", "Device:R", "100k", R0402, {1: "BL_G", 2: GND}),
     ("R16", "Device:R", "10k", R0402, {1: V3, 2: "LCD_CS"}),
@@ -219,7 +222,7 @@ PARTS = [
 ]
 
 # Parts that exist on the board but are not placed by the assembler.
-NOT_ASSEMBLED = ("J3", "TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "H1", "H2", "H3", "H4", "H5")
+NOT_ASSEMBLED = ("TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "H1", "H2", "H3", "H4", "H5")
 
 POWER_NETS = {GND: "power:GND", V3: "power:+3V3", "VBUS": "power:VBUS",
               "VBAT": LIB + ":VBAT", "VSYS": LIB + ":VSYS"}
@@ -297,62 +300,68 @@ def flatten(lib, name):
     return base
 
 
-# 1.28" GC9A01 panel FPC, from the panel drawing (DisplayModule DM-TFTR128-446; the sheet Adafruit publishes for
-# the panel on its 6178 breakout is the same drawing): 12 fingers at 0.7 mm pitch (7.7 mm span), 0.35 mm wide,
-# 2.0 mm long from the tail end, on an 11.4 mm tab; tail 12.24 mm from the panel's chin, 0.13 mm thick.
-# Seen from the display side with the tail at the bottom, pin 1 is on the right, and it stays there when the
-# tail folds under the glass (the drawing's folded view; Adafruit's board has its pad 1 on that side too).
-# Both faces of the fingers are bare and each finger has a plated hole, so either face solders.
-# Footprint origin: the centre of the fingers.  The tail end is at Y -1.0 and the tail comes from +Y.
-FPC_PITCH, FPC_PINS = 0.70, 12
-FPC_PAD_W = 0.40                  # the fingers are 0.35 wide
-FPC_PAD_Y = (-1.3, 1.3)           # 0.3 mm past each end of the 2.0 mm fingers; the iron heats each finger from above
-                                  # and its plated hole carries the solder down (pads reaching 1 mm further out, as on
-                                  # Adafruit's board, block the escape routes between the pads and R3/R4)
-# The tail's two dia 1.0 locating holes are 10.0 mm apart, 3.07 mm behind the finger centreline, and NOT centred
-# on the fingers: the drawing puts one 1.00 mm from the pin 12 edge of the tab, which is 4.7 mm from the middle
-# on the pin 12 side and 5.3 mm on the pin 1 side (4.73 / 5.27 measured on the drawing, 4.76 / 5.27 on a photo).
-FPC_HOLE_X = (4.7, 5.3)           # (pin 12 side, pin 1 side)
-FPC_HOLE_Y, FPC_HOLE_D = 3.0, 1.1
-FPC_PIN1_RIGHT = True             # pin 1 on +X when the tail enters from +Y and folds toward -Y
+# Panel connector J3: HDGC 0.5K-DX-15PWB (LCSC C2911841; maker's drawing "0.5mm FPC flip cover (D type), bottom
+# contact"), 15 contacts at 0.5 mm, 2.0 mm tall, for an 8.0 mm wide, 0.3 mm thick FPC end.  Pads exactly as
+# JLCPCB's own (EasyEDA) footprint for C2911841, so the assembler needs no CPL correction: contacts 0.30 x 1.40
+# on a line 1.113 mm behind the origin, pad 1 at X -3.5; two 1.8 x 2.2 hold-down tabs at X +/-5.4, 1.112 in
+# front; body 12.9 x 5.25 mm from Y -0.73 to 4.52.  The FPC goes in from +Y under the lid, which hinges at that
+# edge, contacts facing the board.
+# ER-TFT1.28-3 (BuyDisplay datasheet p.6): the tail's 15 contacts are on the display face, pin 1 on the 3 o'clock
+# side with the chin at 6 o'clock.  Folded flat under the glass the contacts face the board and pin 1 stays at
+# 3 o'clock, so with J3 at rotation 0 (tail coming from +Y) the panel's pin 1 meets J3's pin 15, at +X.
+FPC_PITCH, FPC_PINS = 0.50, 15
+FPC_PAD = (0.30, 1.40, -1.113)        # width, length, centre Y
+FPC_MP = (5.4, 1.112, 1.8, 2.2)       # hold-down tabs: X (each side), Y, width, length
+FPC_BODY = (-6.45, -0.73, 6.45, 4.52)
+FPC_PIN1_ON = 15                      # J3 pin that the panel's pin 1 lands on
 
 
 def lcd_fpc_footprint():
-    """Solder pads for the folded panel FPC.  Rotation 0: tail arrives from +Y, tab points to -Y."""
+    """HDGC 0.5K-DX-15PWB, pads as JLCPCB's footprint.  Rotation 0: the FPC enters from +Y."""
     gk.FP_LIB = FP_LIB
     fp = gk.Footprint(
-        "LCD_FPC_12P_P0.70mm_Solder",
-        "Hand-solder pads for a 12-pin 0.7 mm pitch LCD FPC (1.28in GC9A01 round panel, DisplayModule "
-        "DM-TFTR128-446 type). Pin 1 on +X; the pads reach 0.3 mm past each end of the fingers; two NPTH "
-        "holes under the tail's dia 1.0 mm locating holes (4.7 mm out on the pin 12 side, 5.3 mm on the pin 1 side).",
-        "FPC 0.7mm 12 pin solder GC9A01 1.28 round LCD")
-    span = FPC_PITCH * (FPC_PINS - 1)
-    side = 1 if FPC_PIN1_RIGHT else -1      # which way the pin 1 side of the tail points
-    pad_y, pad_len = (FPC_PAD_Y[0] + FPC_PAD_Y[1]) / 2, FPC_PAD_Y[1] - FPC_PAD_Y[0]
+        J3_FP,
+        "HDGC 0.5K-DX-15PWB (LCSC C2911841) 15-pin 0.5 mm pitch bottom-contact FPC connector, flip lid, 2.0 mm "
+        "high; pads as LCSC's footprint. For the BuyDisplay ER-TFT1.28-3 round LCD, whose folded tail enters from +Y.",
+        "FPC 0.5mm 15 pin bottom contact HDGC 0.5K-DX-15PWB C2911841")
+    w, l, py = FPC_PAD
     for i in range(1, FPC_PINS + 1):
-        x = side * (span / 2 - FPC_PITCH * (i - 1))
-        fp.body.append('  (pad %s smd rect (at %s %s) (size %s %s) (layers "F.Cu" "F.Mask") (tstamp %s))\n' % (
-            q(str(i)), f(x), f(pad_y), f(FPC_PAD_W), f(pad_len), uid("fpcpad%d" % i)))
-    for x in (-side * FPC_HOLE_X[0], side * FPC_HOLE_X[1]):
-        fp.body.append('  (pad "" np_thru_hole circle (at %s %s) (size %s %s) (drill %s) (layers "*.Cu" "*.Mask") (tstamp %s))\n' % (
-            f(x), f(FPC_HOLE_Y), f(FPC_HOLE_D), f(FPC_HOLE_D), f(FPC_HOLE_D), uid("fpchole%s" % x)))
-    # The tail as it lies on the board: the 11.4 mm contact tab from the tail end, widening by 0.9 mm on the
-    # pin 1 side behind it, as far as the panel's chin, where the tail loops up to the glass.
-    tail = [(-5.7, -1.0), (5.7, -1.0), (5.7, 1.5), (6.6, 3.2), (6.6, 3.6), (-5.7, 3.6)]
-    tail = [(side * x, y) for x, y in tail]
-    for (x1, y1), (x2, y2) in zip(tail, tail[1:] + tail[:1]):
-        fp.line(x1, y1, x2, y2, "F.Fab", 0.1)
-    fp.text("user", "GLASS EDGE: FPC LOOPS UP", 0, 4.4, "F.Fab", size=0.7, thick=0.1)
-    fp.rect(-6.0, FPC_PAD_Y[0] - 0.6, 6.0, 2.8, "F.CrtYd", 0.05)
-    p1 = side * span / 2
-    fp.text("user", "1", p1 + side * 1.3, 1.9, "F.SilkS", size=0.8, thick=0.15)    # beside the pads, short of the holes
-    fp.text("user", "12", -p1 - side * 1.5, 1.9, "F.SilkS", size=0.8, thick=0.15)
-    fp.text("reference", "REF**", 0, FPC_PAD_Y[0] - 2.1, "F.SilkS", size=0.8, thick=0.15)
-    fp.text("value", "LCD_FPC_12P_P0.70mm_Solder", 0, 6.2, "F.Fab", size=0.7, thick=0.1)
+        x = -FPC_PITCH * (FPC_PINS - 1) / 2 + FPC_PITCH * (i - 1)
+        fp.body.append('  (pad %s smd rect (at %s %s) (size %s %s) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp %s))\n' % (
+            q(str(i)), f(x), f(py), f(w), f(l), uid("fpcpad%d" % i)))
+    mx, my, mw, ml = FPC_MP
+    for x in (-mx, mx):
+        fp.body.append('  (pad "MP" smd rect (at %s %s) (size %s %s) (layers "F.Cu" "F.Paste" "F.Mask") (tstamp %s))\n' % (
+            f(x), f(my), f(mw), f(ml), uid("fpcmp%s" % x)))
+    x0, y0, x1, y1 = FPC_BODY
+    fp.rect(x0, y0, x1, y1, "F.Fab", 0.1)
+    fp.line(-4.0, y1 + 1.6, 4.0, y1 + 1.6, "F.Fab", 0.1)           # the tail, entering from +Y
+    fp.text("user", "FPC IN, CONTACTS DOWN", 0, y1 + 2.4, "F.Fab", size=0.6, thick=0.1)
+    fp.text("user", "PANEL 1", -FPC_PITCH * (FPC_PINS - 1) / 2 + FPC_PITCH * (FPC_PIN1_ON - 1), py - 1.5, "F.Fab",
+            size=0.5, thick=0.08)
+    # Silkscreen as LCSC's: the back corners clear of the contacts, the lid across the front, and a pin 1 mark.
+    for s in (-1, 1):
+        fp.line(s * 6.45, 0.307, s * 6.45, -0.69, "F.SilkS", 0.12)
+        fp.line(s * 6.45, -0.69, s * 3.88, -0.69, "F.SilkS", 0.12)
+        fp.line(s * 6.45, 2.86, s * 6.45, 4.557, "F.SilkS", 0.12)
+    fp.line(-6.45, 3.886, 6.45, 3.886, "F.SilkS", 0.12)
+    fp.line(-6.45, 4.557, 6.45, 4.557, "F.SilkS", 0.12)
+    fp.line(-4.1, -1.9, -4.1, -1.3, "F.SilkS", 0.15)
+    # Courtyard 0.25 mm round the body and the contact row, stepped so it stays inside the panel ring's wall.
+    c = 0.25
+    fp.poly([(x0 - c, y1 + c), (x0 - c, y0 - c), (-3.65 - c, y0 - c), (-3.65 - c, py - l / 2 - c),
+             (3.65 + c, py - l / 2 - c), (3.65 + c, y0 - c), (x1 + c, y0 - c), (x1 + c, y1 + c)],
+            "F.CrtYd", 0.05, fill="none")
+    fp.text("reference", "REF**", 0, 2.2, "F.Fab", size=0.8, thick=0.12)
+    fp.text("value", J3_FP, 0, y1 + 3.4, "F.Fab", size=0.5, thick=0.08)
+    fp.model("${KIPRJMOD}/lib/3dmodels/" + J3_FP + ".step")     # a box from tools/make_models.py
     fp.write()
-    path = os.path.join(FP_LIB, "LCD_FPC_12P_P0.70mm_Solder.kicad_mod")
-    text = open(path).read().replace("(attr through_hole)", "(attr smd exclude_from_pos_files exclude_from_bom)")
+    path = os.path.join(FP_LIB, J3_FP + ".kicad_mod")
+    text = open(path).read().replace("(attr through_hole)", "(attr smd)")
     open(path, "w").write(text)
+    old = os.path.join(FP_LIB, "LCD_FPC_12P_P0.70mm_Solder.kicad_mod")   # the hand-solder pads of rev 0.2's first pass
+    if os.path.exists(old):
+        os.remove(old)
 
 
 SLOT = (6.0, 4.0)   # motor lead slot: a crimped JST SHR-02V-S (4.0 x 2.95 mm) passes with its wires
@@ -580,12 +589,12 @@ def build_schematic(libs):
     sch.text(
         "FINDER PUCK\n"
         "ESP32-S3 swaps GPS positions with its partner over LoRa (Ra-01H, SX1276, 915 MHz), reads heading\n"
-        "from LIS2MDL + LIS3DH, and draws a radar arrow and distance on a 1.28in round GC9A01 LCD (J3).\n"
+        "from LIS2MDL + LIS3DH, and draws a radar arrow and distance on a 1.28in round GC9A01A LCD (J3).\n"
         "LCD: own SPI host, SCK IO40, MOSI IO41, CS IO42, D/C IO21, RST IO47, backlight PWM IO48 -> Q2.\n"
         "LED1-LED4 strobe as a beacon; the motor pulses faster as the partner gets closer.\n"
         "Power: 1S LiPo on J2, charged from USB-C by U6 (state on IO6, USB on IO15); SW2 turns on Q3, which feeds VSYS; U7 makes 3.3 V.\n"
         "Flash over USB-C (native USB). Hold SW1 (IO0) while plugging in to force download mode.\n"
-        "J3 pin 1 is on the 3 o'clock side after the FPC folds under the glass (panel drawing, folded view).",
+        "J3 takes the ER-TFT1.28-3's tail folded under the glass, contacts down: the panel's pin 1 meets J3 pin 15 (3 o'clock).",
         grid(complete_x), grid(y), size=1.27)
     # ERC: supplies that come from off-board or through the power switch.
     for i, net in enumerate(FLAGGED):

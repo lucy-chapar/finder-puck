@@ -55,7 +55,7 @@ Anyone with the same phrase can read and fake that pair's positions. For real us
 
 ## Bench self-test
 
-Test each board with its panel soldered on, on USB power and with the battery plugged in, before it goes into a
+Test each board with its panel plugged in, on USB power and with the battery plugged in, before it goes into a
 case. The self-test runs by itself on the first boot after flashing (empty NVS), and again whenever the button is
 held at the end of the start-up screen (holding it *before* power-up enters the ROM's download mode instead), or
 on the serial command `t`. One line per check, also printed on the serial port:
@@ -231,6 +231,8 @@ None of this has run on hardware. Check these on the first boards:
   - Then recalibrate.
 - **Display:**
   - `LCD_ROTATION` is unverified. It assumes the panel's native top is opposite the FPC.
+  - The panel is now BuyDisplay's ER-TFT1.28-3, whose controller is the GC9A01A. The init sequence here has not
+    been compared with BuyDisplay's example code; if the picture is wrong, try theirs.
   - The `invert = true` and RGB order settings are typical for GC9A01 modules. If colours come out negative or
     red and blue are swapped, flip them in `ui.cpp`.
   - The UI has only been checked as rendered images (`docs/ui-preview.png`), not on a panel.

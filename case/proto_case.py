@@ -86,7 +86,7 @@ PILOT_D = 2.5                    # pilot for a #4 thread-forming screw in a prin
 Z_PILOT = -8.4                   # 0.5 mm past the screw tip; leaves 1.1 mm of floor under it
 # Display stack: panel on the ring's ledge, held down by the lid's window lip.
 LEDGE_Z = bc.LEDGE_Z             # 4.0
-Z_PANEL_TOP = bc.Z_PANEL_TOP     # 5.5
+Z_PANEL_TOP = bc.Z_PANEL_TOP     # 5.6
 R_PANEL = bc.PANEL["outline_dia"] / 2   # 17.8
 R_WINDOW = 17.4                  # window lip overlaps the 35.2 mm glass by 0.2 and hides its edge
 R_WINDOW_FACE = 18.6             # the window flares to this at the face (prints face down: 37 degree overhang)
@@ -101,6 +101,7 @@ Z_ESP32_CLEAR = 3.6              # ... this height
 GPS_ARC = (62, 118)              # the GPS module (edge r 19.2) is close: only a low wall inside R_GPS_WALL ...
 R_GPS_WALL = 18.65               # ... (0.55 mm from the module at its data-sheet maximum)
 FPC_ARC = (243, 297)             # the panel's chin and the folded FPC
+J3_CLEAR = 0.1                   # pocket round the panel connector's courtyard (itself 0.25 mm round the part)
 SKIRT = (R_RING1 + 0.25, R_RING1 + 1.0, 4.5)   # lid skirt round the ring top: r0, r1, bottom Z
 SKIRT_GAPS = ((55, 125), (235, 305))           # clear of the GPS module and the panel chin
 GPS_POCKET_RECT = (27.7, 0.4, 44.3, 17.3)    # board coords: the module at its 15.6 mm maximum plus 0.5 mm
@@ -205,6 +206,10 @@ def make_ring():
     # ring in one piece (it is open only at 6 o'clock, where the FPC comes down).
     ring = ring.cut(sector(LEDGE_R0 - 0.5, R_RING1 + 0.5, GPS_ARC[0], GPS_ARC[1], -1, RING_TOP + 1))
     ring = ring.fuse(sector(LEDGE_R0, R_GPS_WALL, GPS_ARC[0] - 1, GPS_ARC[1] + 1, 0.0, LEDGE_Z))
+    # The panel connector J3 sits under that wall (its contact row reaches r 17.6): the wall bridges over it.
+    x0, y0, x1, y1 = F["parts"]["J3"]["courtyard"]
+    ring = ring.cut(board_rect(x0 - J3_CLEAR, y0 - J3_CLEAR, x1 + J3_CLEAR, y1 + J3_CLEAR,
+                               -1, F["fpc"]["height"] + 0.4))
     # ... and a single-perimeter wall round the panel's edge above it, so the arc stands on the bed when printed.
     ring = ring.fuse(sector(R_BORE, R_GPS_WALL, GPS_ARC[0] - 1, GPS_ARC[1] + 1, LEDGE_Z - 0.01, RING_TOP))
     return bc.largest_solid(ring.removeSplitter())
