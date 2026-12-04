@@ -54,7 +54,7 @@ PANEL = {
 RING_WALL = (17.9, 19.0)                     # the panel ring's wall stands on the board here (0.85 mm printed)
 RING_WALL_GAPS = ((145, 215), (243, 297))    # ESP32 body, and the FPC/chin at 6 o'clock
 BOLT_R, BOLT_ANGLES = 31.5, (45, 135, 225, 315)
-BOLT_HOLE, BOLT_PAD, BOSS_R = 2.8, 5.4, 4.0   # M2.5 through the PCB (0.15 radial play); 8 mm case bosses
+BOLT_HOLE, BOLT_PAD, BOSS_R = 3.2, 5.4, 4.0   # #4 (2.84 mm) thread-forming or M2.5 screws; 8 mm case bosses
 # Notches in the board edge (angle, width, depth): the battery lead and the antenna pigtail come up through the first.
 NOTCHES = [(304, 6.0, 1.5)]      # two 28 AWG battery wires and the U.FL pigtail side by side
 LED_R, LED_ANGLES = 22.0, (225, 135, 45, 315)  # chain order LED1..LED4, clockwise from lower-left
@@ -617,6 +617,10 @@ def place(pads, comps, uuids):
                 pad.SetNet(nets[net])
                 pad.SetPinFunction(func)
                 pad.SetPinType(ptype)
+        if ref in ("H1", "H2", "H3", "H4"):
+            for pad in fp.Pads():     # stock M2.5 pad, drilled out to 3.2 mm for #4 screws
+                pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(BOLT_HOLE), pcbnew.FromMM(BOLT_HOLE)))
+                pad.SetSize(pcbnew.VECTOR2I(pcbnew.FromMM(BOLT_PAD), pcbnew.FromMM(BOLT_PAD)))
         if ref == "J1":
             for pad in fp.Pads():
                 if pad.GetNumber() == "S1":   # shell tabs: solid to ground for strength
@@ -883,12 +887,13 @@ SILK = [
 BACK_SILK = [
     ("FINDER PUCK", CX, 45.0, 1.5),
     ("1 [ ]    2 [ ]", CX, 49.5, 1.0),
-    ("v%s  %s" % (gp.REV, gp.DATE[:7]), CX, 52.5, 0.8),
+    ("v%s  %s" % (gp.REV, gp.DATE[:7]), CX, 53.8, 0.8),
 ]
 
 
-def route(board):
-    """Auto-route with Freerouting: inner layers are ground planes, signals use F/B."""
+def route(board, seed=0):
+    """Auto-route with Freerouting: inner layers are ground planes, signals use F/B.  Freerouting gives the same
+    result for the same input, so a non-zero seed shuffles the order of the nets it is given."""
     import pcbnew
     jar = FREEROUTING
     if not jar or not os.path.exists(jar):
@@ -901,6 +906,13 @@ def route(board):
         text = re.sub(r"(\(layer %s\s*\(type )signal" % re.escape(layer), r"\1power", text)
     # Freerouting rounds coordinates; route 3 um wider than KiCad checks so it never undercuts.
     text = re.sub(r"\(clearance ([\d.]+)", lambda m: "(clearance %.1f" % (float(m.group(1)) + 3), text)
+    if seed:
+        import random
+        start = text.index("  (network\n")
+        end = text.index("    (class ", start)
+        nets = re.findall(r"    \(net .*?\n    \)\n", text[start:end], re.S)
+        random.Random(seed).shuffle(nets)
+        text = text[:start] + "  (network\n" + "".join(nets) + text[end:]
     open(dsn, "w").write(text)
     # -da turns off Freerouting's usage analytics.  Version 1.9 needs its window.
     subprocess.run(["java", "-jar", jar, "-da", "-de", dsn, "-do", ses, "-mp", "80"],
@@ -1029,7 +1041,7 @@ def finish():
             shutil.copy(placed, gp.PCB_FILE)
             board = pcbnew.LoadBoard(gp.PCB_FILE)
             verify_rules(board)
-        route(board)
+        route(board, attempt - 1)
         gnd = board.FindNet("GND")
         add_zone(board, gnd, pcbnew.F_Cu, "GND_TOP", priority=0)
         add_zone(board, gnd, pcbnew.B_Cu, "GND_BOTTOM", priority=0)

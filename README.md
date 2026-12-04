@@ -58,7 +58,7 @@ jets from any direction) with the USB-C door slid shut and the switch plug pushe
 | U6, U7 | MCP73831 charger, AP2112K 3.3 V regulator | 1S LiPo on J2, charged from USB-C |
 | SW1 | C&K PTS645 (5 mm stem), under the orange cap | Beacon / pair button |
 | SW2, Q3, R22 | C&K PCM12 slide switch, AO3401A | On/off: the switch grounds the P-FET's gate, the FET carries the current |
-| H1–H4 | M2.5 plated holes | The four case bolts pass through them |
+| H1–H4 | 3.2 mm plated holes, 5.4 mm pads | The four case screws pass through them (M2.5 bolts in the sealed case, #4 thread-forming screws in the prototype) |
 | H5 | 6.0 × 4.0 mm slot | Motor lead comes up through the board; a crimped JST SH housing passes it, so the motor can come pre-terminated |
 | R21, R25, R26 | Dividers | Charger state and USB-present sensing, scaled to 3 V |
 | TP1, TP2 | Test pads | UART0 TX/RX, reachable with the plate off |

@@ -6,19 +6,23 @@ the crystal, the bezel, the USB-C door and the switch plug, and opens every fit 
 printer holds (0.25 to 0.3 mm per side), so a pair can be printed in PLA or PETG on a Bambu-class printer
 and put together in a few minutes once the boards have passed their self-test.
 
-  BASE  (print floor down)   wall, floor, battery bay, motor pocket, four bosses with M2.5 heat-set inserts,
+  BASE  (print floor down)   wall, floor, battery bay, motor pocket, four bosses with pilot holes for the screws,
                              USB-C opening, power-switch slot with a finger scallop.  The lid drops into a
                              rebate at the top of the wall, so the seam is hidden and the lid centres itself.
-  LID   (print face down)    the face: display window, four counterbored screw holes, bosses down to the
+  LID   (print face down)    the face: display window, four countersunk screw holes, bosses down to the
                              board, button bore, beacon holes over the four LEDs, charge-LED pinhole, a thin
                              (0.9 mm) cover over the GPS patch, a window lip that holds the panel down, and a
                              skirt that keeps the ring centred.
   RING  (print top down)     stands on the board and carries the panel on a ledge 4.0 mm up (over the ESP32
                              can).  Open over the GPS module and where the panel's chin and FPC pass.
   CAP   (print top down)     the button: rests on the PTS645 stem, captive under the lid by its flange.
+  PIPE  (x4, clear SLA resin) beacon light pipes: pressed into the lid from the face, head flush in a counterbore,
+                             stem down to just over each WS2812.
 
-Screws: four M2.5 x 12 socket caps through lid, board and base into M2.5 x 5.7 heat-set inserts (the
-board is the datum: lid bosses press on its top, base bosses carry its underside).
+Screws: four #4 x 1/2" thread-forming screws for plastic (82 degree flat head, 6-lobe, 48-2 Plastite type: the
+Deepthroat Trainer's 0408LTFB) through lid and board, cutting their own thread in pilot holes in the base bosses
+(the board is the datum: lid bosses press on its top, base bosses carry its underside).  The heads sit in
+recessed countersinks so the 12.7 mm screw reaches 6 mm into the base.
 
 Run with FreeCAD's console after the board has been generated (it reads mech/):
 
@@ -71,12 +75,15 @@ R_REBATE = R_IN + 1.0            # 37.5: the lid sits in a rebate in the wall to
 LID_R = R_REBATE - FIT           # ... with 0.3 mm all round
 Z_REBATE = Z_LID - FIT           # 6.1: and 0.3 mm above its floor, so the bosses, not the rim, take the screws
 BOSS_R = 3.9                     # 7.8 mm bosses inside the board's 8 mm keep-out round each bolt pad
-BOLT_HOLE = 2.9                  # M2.5 clearance in a printed hole
-CBORE_D, HEAD_D, HEAD_H = 5.6, 4.5, 2.5   # socket-cap head sits flush with the face
-BOLT_D, BOLT_L = 2.5, 12.0
-INSERT_D, INSERT_DEPTH = bc.INSERT_D, bc.INSERT_DEPTH   # 4.2 x 6.4: Ruthex-type M2.5 x 5.7 heat-set insert
-INSERT_SINK_D, INSERT_SINK = bc.INSERT_SINK_D, bc.INSERT_SINK
-INSERT_OD, INSERT_L = bc.INSERT_OD, bc.INSERT_L
+# #4 x 1/2" flat-head thread-forming screw (0408LTFB): 2.84 mm major, 82 degree head of about 5.7 mm, 12.7 mm overall.
+SCREW_D, SCREW_L, SCREW_HEAD_D = 2.84, 12.7, 5.7
+SCREW_HALF_ANGLE = 41.0
+BOLT_HOLE = 3.2                  # clearance in the lid (the board's holes are 3.2 too)
+Z_HEAD = 5.0                     # screw-head top: recessed 3 mm below the face ...
+CBORE_D = 6.4                    # ... in a counterbore, on an 82 degree seat starting at ...
+SEAT_D = 6.0                     # ... this diameter
+PILOT_D = 2.5                    # pilot for a #4 thread-forming screw in a printed boss (2.3-2.5 in PETG/PLA)
+Z_PILOT = -8.4                   # 0.5 mm past the screw tip; leaves 1.1 mm of floor under it
 # Display stack: panel on the ring's ledge, held down by the lid's window lip.
 LEDGE_Z = bc.LEDGE_Z             # 4.0
 Z_PANEL_TOP = bc.Z_PANEL_TOP     # 5.5
@@ -98,7 +105,10 @@ SKIRT = (R_RING1 + 0.25, R_RING1 + 1.0, 4.5)   # lid skirt round the ring top: r
 SKIRT_GAPS = ((55, 125), (235, 305))           # clear of the GPS module and the panel chin
 GPS_POCKET_RECT = (27.7, 0.4, 44.3, 17.3)    # board coords: the module at its 15.6 mm maximum plus 0.5 mm
 GPS_POCKET = 0.7                 # lid underside pocket over the GPS patch: leaves a 0.9 mm skin (radio-transparent)
-LED_HOLE = 3.2                   # beacon holes over the WS2812s (a 3 mm clear acrylic rod can be pressed in)
+LED_HOLE = 3.2                   # beacon holes over the WS2812s, for the clear light pipes
+PIPE_D, PIPE_HEAD_D, PIPE_HEAD_T = 3.1, 4.2, 0.5   # SLA pipe: a light press in the printed hole, head in a recess
+PIPE_FIT = 0.1                   # head recess clearance (SLA is accurate; the recess is a printed hole)
+Z_PIPE = 1.2                     # pipe end 0.36 mm over the 0.84 mm WS2812B-2020
 CHG_HOLE = 1.6                   # charge-LED pinhole
 # Button cap.
 CAP_R, CAP_BORE_R = 4.0, 4.0 + FIT
@@ -133,8 +143,9 @@ def make_base():
         body = body.fuse(cyl(BOSS_R, Z_FLOOR - 0.01, -T_BOARD, px, py))
     for x, y in bc.BOLTS["points"]:
         px, py = pt(x, y)
-        body = body.cut(cyl(INSERT_D / 2, -T_BOARD - INSERT_DEPTH, -T_BOARD + 1, px, py))
-        body = body.cut(cyl(INSERT_SINK_D / 2, -T_BOARD - INSERT_SINK, -T_BOARD + 1, px, py))
+        body = body.cut(cyl(PILOT_D / 2, Z_PILOT, -T_BOARD + 1, px, py))
+        # 0.3 mm lead-in chamfer so the screw starts straight
+        body = body.cut(Part.makeCone(PILOT_D / 2, PILOT_D / 2 + 0.31, 0.31, V(px, py, -T_BOARD - 0.3)))
     body = body.cut(radial_box(F["usb"]["angle"], R_BOARD - 1.0, R_OUT + 2, USB_W, USB_Z0, USB_Z1))
     a = F["power_switch"]["angle"]
     body = body.cut(radial_box(a, R_BOARD - 2.0, R_OUT + 2, SWITCH_W, SWITCH_Z0, SWITCH_Z1))
@@ -159,11 +170,13 @@ def make_lid():
     # Window, flared toward the face.
     body = body.cut(Part.makeCone(R_WINDOW, R_WINDOW_FACE, Z_FACE - Z_LID + 0.02, V(CX, CY, Z_LID - 0.01)))
     body = body.cut(cyl(R_WINDOW, LIP_Z - 1, Z_LID + 0.01))
-    # Screw holes with counterbores (head flush with the face).
+    # Screw holes: clearance, an 82 degree seat for the flat head, and a counterbore above it.
+    seat_h = (SEAT_D - BOLT_HOLE) / 2 / math.tan(math.radians(SCREW_HALF_ANGLE))
     for x, y in bc.BOLTS["points"]:
         px, py = pt(x, y)
         body = body.cut(cyl(BOLT_HOLE / 2, -1, Z_FACE + 1, px, py))
-        body = body.cut(cyl(CBORE_D / 2, Z_FACE - HEAD_H, Z_FACE + 1, px, py))
+        body = body.cut(Part.makeCone(BOLT_HOLE / 2, SEAT_D / 2, seat_h + 0.001, V(px, py, Z_HEAD - seat_h)))
+        body = body.cut(cyl(CBORE_D / 2, Z_HEAD, Z_FACE + 1, px, py))
     # GPS: pocket the underside over the module, out to the wall (0.9 mm skin left).
     body = body.cut(board_rect(*GPS_POCKET_RECT, Z_LID - 1, Z_LID + GPS_POCKET, 1.0))
     # Button bore, beacon holes, charge-LED pinhole, and a dimple marking the ON end of the switch.
@@ -172,6 +185,7 @@ def make_lid():
     for x, y in bc.LEDS["points"]:
         px, py = pt(x, y)
         body = body.cut(cyl(LED_HOLE / 2, Z_LID - 1, Z_FACE + 1, px, py))
+        body = body.cut(cyl(PIPE_HEAD_D / 2 + PIPE_FIT, Z_FACE - PIPE_HEAD_T, Z_FACE + 1, px, py))
     dx, dy = pt(*F["charge_led"]["center"])
     body = body.cut(cyl(CHG_HOLE / 2, Z_LID - 1, Z_FACE + 1, dx, dy))
     ox, oy = at(F["power_switch"]["angle"] - 6, LID_R - 2.0)
@@ -213,14 +227,16 @@ def make_cap():
 
 # --- Hardware ---------------------------------------------------------------
 
-def make_bolt(px, py):
-    z_head = Z_FACE - HEAD_H
-    bolt = cyl(HEAD_D / 2, z_head, Z_FACE, px, py).fuse(cyl(BOLT_D / 2, z_head - BOLT_L, z_head, px, py))
-    return bolt.cut(bc.hex_prism(bc.SOCKET_AF, Z_FACE - bc.SOCKET_DEPTH, Z_FACE + 1, px, py))
+def make_screw(px, py):
+    head_h = (SCREW_HEAD_D - SCREW_D) / 2 / math.tan(math.radians(SCREW_HALF_ANGLE))
+    # seated on the lid's seat (which starts 0.15 mm wider than the head), modelled 0.02 mm proud of it
+    z_top = Z_HEAD - 0.13 / math.tan(math.radians(SCREW_HALF_ANGLE))
+    head = Part.makeCone(SCREW_D / 2, SCREW_HEAD_D / 2, head_h, V(px, py, z_top - head_h))
+    return head.fuse(cyl(SCREW_D / 2, z_top - SCREW_L, z_top - head_h + 0.01, px, py))
 
 
-def make_insert(px, py):
-    return annulus(BOLT_D / 2 - 0.2, INSERT_OD / 2, -T_BOARD - INSERT_L, -T_BOARD, px, py)
+def make_pipe(px, py):
+    return cyl(PIPE_D / 2, Z_PIPE, Z_FACE, px, py).fuse(cyl(PIPE_HEAD_D / 2, Z_FACE - PIPE_HEAD_T, Z_FACE, px, py))
 
 
 def make_antenna():
@@ -230,7 +246,7 @@ def make_antenna():
 def print_pose(name, shape):
     """The part turned the way it goes on the bed, sitting on Z = 0, centred on the origin."""
     s = shape.copy()
-    if name in ("Lid", "Ring", "Cap"):
+    if name in ("Lid", "Ring", "Cap", "Pipe1"):
         s.rotate(V(CX, CY, 0), V(1, 0, 0), 180)
     bb = s.BoundBox
     s.translate(V(-(bb.XMin + bb.XMax) / 2, -(bb.YMin + bb.YMax) / 2, -bb.ZMin))
@@ -253,16 +269,17 @@ def main():
     }
     for i, (x, y) in enumerate(bc.BOLTS["points"]):
         px, py = pt(x, y)
-        shapes["Bolt%d" % (i + 1)] = make_bolt(px, py)
-        shapes["Insert%d" % (i + 1)] = make_insert(px, py)
+        shapes["Screw%d" % (i + 1)] = make_screw(px, py)
+    for i, (x, y) in enumerate(bc.LEDS["points"]):
+        shapes["Pipe%d" % (i + 1)] = make_pipe(*pt(x, y))
     objs = {}
     for name, shape in shapes.items():
         o = doc.addObject("Part::Feature", name)
         o.Shape = shape
         objs[name] = o
 
-    printed = ("Base", "Lid", "Ring", "Cap")
-    hardware = tuple(n for n in shapes if n.startswith(("Bolt", "Insert")))
+    printed = ("Base", "Lid", "Ring", "Cap") + tuple(n for n in shapes if n.startswith("Pipe"))
+    hardware = tuple(n for n in shapes if n.startswith("Screw"))
     proxies = tuple(n for n in shapes if n.startswith("Proxy"))
     bad, close = 0, {}
     for i, part in enumerate(printed):
@@ -271,7 +288,8 @@ def main():
             vol = common.Volume if not common.isNull() else 0.0
             # The inserts are modelled as plain sleeves in a hole they melt into: only report them if they hit
             # anything but the base.
-            if vol >= 0.001 and not (part == "Base" and other.startswith("Insert")):
+            # The screws form their own thread in the base's pilot holes: only report them if they hit anything else.
+            if vol >= 0.001 and not (part == "Base" and other.startswith("Screw")):
                 bad += 1
                 print("overlap %-5s vs %-11s %8.3f mm^3  <-- CHECK" % (part, other, vol))
             near = bc.min_distance(objs[part].Shape, objs[other].Shape, REPORT_GAP)
@@ -288,11 +306,11 @@ def main():
     if os.path.exists(out):
         os.remove(out)
     doc.saveAs(out)
-    for name in printed:
+    for name in ("Base", "Lid", "Ring", "Cap", "Pipe1"):
         posed = print_pose(name, objs[name].Shape)
         mesh = MeshPart.meshFromShape(Shape=posed, LinearDeflection=0.01, AngularDeflection=math.radians(8),
                                       Relative=False)
-        mesh.write(os.path.join(OUT, "%s_%s.stl" % (NAME, name.lower())))
+        mesh.write(os.path.join(OUT, "%s_%s.stl" % (NAME, name.lower().rstrip("1"))))
         crossings = len(mesh.getSelfIntersections())
         bb = posed.BoundBox
         flag = "" if mesh.isSolid() and not crossings else "  <-- CHECK"

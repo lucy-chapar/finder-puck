@@ -44,7 +44,7 @@ vendored as `tools/kicad_helpers.py`; its own Digital Sand paths are unused or o
   `__main__`); the renderers import it for the parameters. Previews need the FreeCAD GUI:
   `open -n -a FreeCAD --args <abs path>/case/render_case.py`.
 - Prototype case (`PROTOTYPE.md`, hand-written): `case/proto_case.py` (freecadcmd) builds four FDM parts (base, lid,
-  ring, cap) with 0.3 mm fits and no seals into `case/proto/` (print-posed STLs, FCStd, STEP), reusing
+  ring, cap) and an SLA light pipe, with 0.3 mm fits, no seals and #4 thread-forming screws (no inserts), into `case/proto/` (print-posed STLs, FCStd, STEP), reusing
   `build_case.py`'s helpers and proxies. It must report 0 interferences and closed meshes. `case/render_proto.py`
   (FreeCAD GUI) writes `docs/proto-*.png`. The sealing rules above apply to the production case only.
 - Build guide: `manual/manual_steps.py` is the content (parts, tools, steps), `manual/render_manual.py` makes the

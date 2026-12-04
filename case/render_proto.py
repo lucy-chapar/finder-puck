@@ -36,15 +36,15 @@ COLORS = {
     "Battery": ((0.75, 0.72, 0.62), 0), "Motor": ((0.6, 0.6, 0.62), 0), "Antenna": ((0.8, 0.65, 0.2), 0),
 }
 for _i in range(1, 5):
-    COLORS["Bolt%d" % _i] = ((0.15, 0.15, 0.16), 0)
-    COLORS["Insert%d" % _i] = ((0.74, 0.62, 0.32), 0)
+    COLORS["Screw%d" % _i] = ((0.12, 0.12, 0.13), 0)
+    COLORS["Pipe%d" % _i] = ((0.80, 0.90, 0.95), 35)
 for name, (col, transp) in COLORS.items():
     vo = FreeCADGui.ActiveDocument.getObject(name)
     if vo:
         vo.ShapeColor = col
         vo.Transparency = transp
-BOLTS = ["Bolt%d" % i for i in range(1, 5)]
-INSERTS = ["Insert%d" % i for i in range(1, 5)]
+BOLTS = ["Screw%d" % i for i in range(1, 5)]
+PIPES = ["Pipe%d" % i for i in range(1, 5)]
 HOME = {o.Name: o.Placement.copy() for o in doc.Objects}
 
 
@@ -74,13 +74,14 @@ def shot(fname, visible, view_name="viewIsometric", moves=None, size=(1400, 1050
 os.makedirs(DOCS, exist_ok=True)
 for _ in range(4):
     settle()
-CLOSED = ["Base", "Lid", "Cap", "Panel"] + BOLTS
+CLOSED = ["Base", "Lid", "Cap", "Panel"] + BOLTS + PIPES
 shot("proto-closed.png", CLOSED)
-STACK = ["Base", "Battery", "Motor", "Antenna", "Board", "Ring", "Panel", "Lid", "Cap"] + BOLTS + INSERTS
+STACK = ["Base", "Battery", "Motor", "Antenna", "Board", "Ring", "Panel", "Lid", "Cap"] + BOLTS + PIPES
 lift = {"Board": 14, "Ring": 26, "Panel": 30, "Cap": 44, "Lid": 44}
 lift.update({b: 62 for b in BOLTS})
+lift.update({p: 54 for p in PIPES})
 shot("proto-exploded.png", STACK, moves=lift, size=(1200, 1600))
-shot("proto-inside.png", ["Base", "Battery", "Motor", "Antenna", "Board", "Ring", "Panel"] + INSERTS)
+shot("proto-inside.png", ["Base", "Battery", "Motor", "Antenna", "Board", "Ring", "Panel"])
 
 # The four parts the way they lie on the bed (as in the STLs), side by side.
 for o in doc.Objects:

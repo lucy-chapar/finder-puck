@@ -1,7 +1,7 @@
 # Finder Puck prototype pair
 
-The quickest way to two working pucks: order the board assembled, print four parts on an FDM printer, and put
-each puck together with four screws. No seals, no crystal, no bezel, no machined shell. It is not waterproof.
+The quickest way to two working pucks: order the board assembled, print four parts on an FDM printer and four
+small light pipes in clear resin, and put each puck together with four screws. No seals, no crystal, no bezel, no machined shell. It is not waterproof.
 The sealed design in [README.md](README.md) stays the production route; the board is the same for both.
 
 ![Prototype, closed](docs/proto-closed.png)
@@ -28,10 +28,12 @@ in this one, because the prototype is the next board.
   | bottom row (TP6–TP8) | USB D− | EN | IO0 |
 
   From the back the columns are mirrored. They sit between the board centre and the button, behind the panel's FPC.
+- **Bolt holes:** H1–H4 are 3.2 mm (were 2.7) so the #4 thread-forming screws pass; the pads stay 5.4 mm.
+  The sealed case's M2.5 bolts still fit, with 0.35 mm of play.
 - **Firmware self-test:** a bench test screen that checks every part of a board before it goes into a case
   (see [Bench test](#2-bench-test-each-board)).
 
-Everything else (parts, pins, outline, bolt holes) is as before, so `firmware/` and the sealed case still fit.
+Everything else (parts, pins, outline, bolt positions) is as before, so `firmware/` and the sealed case still fit.
 
 ## What to order
 
@@ -59,20 +61,19 @@ The sources in README's [Shopping list](README.md#shopping-list) still apply; th
 | 1S LiPo 503450, at most 34.5 × 52 × 5.3 mm, protection board, JST PH 2.0 plug | 2–3 | Meter the plug: `+` must be on J2 pin 1 (marked `+`). Swap the crimps if not |
 | Ø10 mm coin vibration motor, at most 3.4 mm thick | 2–3 | Buy one with a JST SH 1.0 mm 2-pin plug if you can find it; otherwise solder its leads to half a pre-crimped SH lead and click the contacts into an SHR-02V-S housing on the bench. Polarity does not matter |
 | 915 MHz adhesive flex antenna with a U.FL pigtail of at least 100 mm | 2–3 | Up to about 50 × 12 mm fits on the inside wall (the sealed case needed 7 mm tall) |
-| M2.5 × 12 socket-head cap screws | 8 + spares | A2 stainless, titanium or aluminium: not plain steel, the compass is 7 mm from one |
-| M2.5 heat-set inserts, Ruthex RX-M2.5x5.7 or similar (OD about 3.5–4.6 mm, 4.0–5.7 mm long) | 8 + spares | The base's holes are 4.2 mm; print a coupon if your inserts are a different make |
+| #4 × ½″ flat-head thread-forming screws for plastic, 6-lobe, 48-2 Plastite type: **0408LTFB**, the Deepthroat Trainer's screw | 8 + spares | They cut their own thread in the base's 2.5 mm pilot holes: no inserts. Black-oxide steel sits 7 mm from the compass; the compass calibration takes out a fixed offset, but if headings stay off, use the 18-8 stainless version of the same screw |
 | Double-sided foam tape, about 0.5–1 mm | 1 roll | Battery to the floor, and the motor if it has no pad |
 | Kapton tape or a 0.2 mm PET sheet, 36 × 52 mm | 2 pieces | Between the battery and the back of the board |
 | Filament: PETG or PLA, black (and orange for the cap) | about 50 g for two | PETG survives a hot car, PLA does not |
-| Optional: 3 mm clear acrylic rod | 30 cm | Cut 7 mm pieces and press them into the beacon holes as light pipes |
+| Clear SLA resin (for the light pipes) | a few ml | Four pipes per puck, `finder_puck_proto_pipe.stl` |
 
-Tools: soldering iron with a fine tip and flux (panel FPC, heat-set inserts), 2 mm hex key, multimeter,
-tweezers, USB-C cable.
+Tools: soldering iron with a fine tip and flux (panel FPC), T8 driver bit (the trainer's), multimeter, tweezers,
+USB-C cable.
 
 ## 1. Print the parts
 
 Files: `case/proto/finder_puck_proto_{base,lid,ring,cap}.stl`, already turned the right way up for the bed.
-Two of each for a pair.
+Two of each for a pair. Plus `finder_puck_proto_pipe.stl` in clear resin, eight for a pair.
 
 ![The four parts on the bed](docs/proto-print-bed.png)
 
@@ -82,10 +83,13 @@ Two of each for a pair.
 | Lid | face down | 0.12–0.16 mm layers for a clean face, 3 walls, no supports. The textured plate gives the face its finish | 74 × 74 × 8 mm, 6 cm³ |
 | Ring | top down | 0.12 mm layers, no supports. The ledge is a 0.8 mm overhang and the arc over the GPS is a single 0.55 mm wall; let the slicer print thin walls | 38 × 36 × 5.5 mm |
 | Cap | top down, orange | 0.12 mm layers, no supports | Ø10.4 × 5.5 mm |
+| Light pipe (SLA, clear) | head down, straight on the plate | no supports needed; wash and cure fully, then polish the head or give it a dip of resin for a clear finish | Ø4.2 × 6.8 mm |
 
 The fits are 0.3 mm a side (lid in the base's rebate, cap in its bore, panel in the ring), which a tuned Bambu
 printer holds with its default flow and XY compensation. If the lid is tight in the rebate, set the slicer's XY
-hole/contour compensation rather than editing the model.
+hole/contour compensation rather than editing the model. The light pipes are 3.1 mm in the lid's 3.2 mm holes:
+FDM holes print a little small, so they should press in snugly; a drop of clear CA holds a loose one. The
+screws' pilot holes are 2.5 mm; if the first screw is very stiff in PETG, open them with a 2.5 mm drill.
 
 ## 2. Bench-test each board
 
@@ -109,8 +113,7 @@ Do this outside the case, so a bad joint is found while everything is still reac
 
 ![Exploded view](docs/proto-exploded.png)
 
-1. **Inserts:** press the four heat-set inserts into the base's bosses with the iron (about 220 °C for PLA,
-   245 °C for PETG), flush with the boss tops.
+1. **Light pipes:** press the four pipes into the lid's beacon holes from the face, heads into their recesses.
 2. **Motor:** stick it into the round pocket in the floor at 2 o'clock.
 3. **Antenna:** stick the flex to the inside of the wall between 12 and 3 o'clock, below the board's level, cable
    end at 3 o'clock.
@@ -121,8 +124,10 @@ Do this outside the case, so a bad joint is found while everything is still reac
    pigtail through the notch at 5 o'clock. Plug them in (J5, J2, J4).
 6. **Lid:** drop the cap into its bore from the inside of the lid, then lay the lid into the rebate at the top of
    the wall, button over the button. Its window lip holds the panel down and its skirt keeps the ring centred.
-7. **Screws:** four M2.5 × 12 through the lid and the board into the inserts. Snug, not tight: the board is
-   clamped between the lid's bosses and the base's.
+7. **Screws:** four 0408LTFB through the lid and the board into the base's pilot holes, with the T8 bit. Drive
+   them slowly the first time (they cut the thread) and stop when the head seats: the board is clamped between
+   the lid's bosses and the base's, and over-tightening strips a printed thread. Taking it apart and back
+   together reuses the thread; start each screw by turning it backwards until it clicks into the old thread.
 
 Switch on (slide the knob away from the button, towards 9 o'clock; the dimple on the lid marks the ON end).
 Charging: the red LED shows through the pinhole at about 4 o'clock.
@@ -136,15 +141,16 @@ needs checking on the first real boards.
 ## What the check says
 
 `case/proto_case.py` builds the parts from the board's own export and checks them against the populated
-board, the panel, battery, motor, antenna, screws and inserts, and proxies for the battery plug, the cables in
+board, the panel, battery, motor, antenna, screws and light pipes, and proxies for the battery plug, the cables in
 the notch, the FPC fold, a USB-C plug and the GPS module at its data-sheet maximum:
 
     proto case: 77.0 mm across, 17.5 mm tall (face at Z 8.0, bottom at Z -9.5); 0 interference(s)
 
 The closest designed gaps: lid lip 0.1 mm over the glass, lid skirt 0.13 mm over the ring, lid 0.29 mm over the
 GPS module at its tallest, lid 0.3 mm in the base's rebate and round the cap. Contacts: the bosses on the board,
-the panel on the ring's ledge, the motor in its pocket, the antenna on the wall. All four meshes are closed with
-no self-intersections.
+the panel on the ring's ledge, the motor in its pocket, the antenna on the wall, the screw heads on their seats
+(the screws' threads in the base are not counted: they form their own), the light-pipe heads in their recesses.
+All five meshes are closed with no self-intersections.
 
 ## Regenerating
 

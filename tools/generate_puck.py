@@ -209,10 +209,10 @@ PARTS = [
     ("TP6", "Connector:TestPoint", "USB D-", "TestPoint:TestPoint_Pad_D1.5mm", {1: "USB_DN"}),
     ("TP7", "Connector:TestPoint", "EN", "TestPoint:TestPoint_Pad_D1.5mm", {1: "EN"}),
     ("TP8", "Connector:TestPoint", "IO0", "TestPoint:TestPoint_Pad_D1.5mm", {1: "BTN"}),
-    ("H1", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
-    ("H2", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
-    ("H3", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
-    ("H4", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
+    ("H1", "Mechanical:MountingHole_Pad", "M3/#4", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
+    ("H2", "Mechanical:MountingHole_Pad", "M3/#4", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
+    ("H3", "Mechanical:MountingHole_Pad", "M3/#4", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
+    ("H4", "Mechanical:MountingHole_Pad", "M3/#4", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
     # The coin motor's lead comes up from the shell floor through this slot, next to J5.  It passes a
     # JST SHR-02V-S housing (4.0 x 2.95 mm), so the motor can come with its plug already crimped on.
     ("H5", "Mechanical:MountingHole", "Motor lead", LIB + ":Slot_6.0x4.0mm_NPTH", {}),
