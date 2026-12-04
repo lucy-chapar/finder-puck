@@ -42,7 +42,8 @@ Everything else (parts, pins, outline, bolt positions) is as before, so `firmwar
 Upload from `fab/`: `finder_puck_gerbers.zip`, `finder_puck_bom.csv`, `finder_puck_cpl.csv`.
 
 - 4 layers, 1.6 mm, 72 mm round with one edge notch (at about 5 o'clock) and the slot at 2 o'clock. Tell them the
-  power switch's knob overhangs the edge at about 8 o'clock on purpose. Minimum via hole 0.25 mm.
+  power switch's knob overhangs the edge at about 8 o'clock on purpose. Vias are 0.3 mm holes, JLCPCB's standard
+  minimum (no surcharge).
 - PCBA: top side only. Order 5 boards and assemble 2, or 3 if you want a spare for the fiddly panel soldering.
 - Every part on the BOM has an LCSC number. Check stock on the day; extended parts carry JLCPCB's small
   per-part fee.

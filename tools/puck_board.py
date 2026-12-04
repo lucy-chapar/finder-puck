@@ -632,11 +632,12 @@ def place(pads, comps, uuids):
                     ls = z.GetLayerSet()
                     ls.AddLayer(pcbnew.In2_Cu)
                     z.SetLayerSet(ls)
-            # The module's thermal vias come with 0.2 mm drills; 0.25 matches the rest of the board.  They sit
-            # inside the exposed pad, so a thermal relief there can only get one spoke: connect them solid.
+            # The module's thermal vias come with 0.2 mm drills; JLCPCB's standard (no-surcharge) minimum is 0.3,
+            # which matches the rest of the board.  They sit inside the exposed pad, so a thermal relief there can
+            # only get one spoke: connect them solid.
             for pad in fp.Pads():
-                if 0 < pad.GetDrillSize().x < pcbnew.FromMM(0.25):
-                    pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.25), pcbnew.FromMM(0.25)))
+                if 0 < pad.GetDrillSize().x < pcbnew.FromMM(VIA_DRILL):
+                    pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(VIA_DRILL), pcbnew.FromMM(VIA_DRILL)))
                 if pad.GetDrillSize().x > 0 and pad.GetNumber() == "41":
                     pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         if ref == "J4":
@@ -724,7 +725,7 @@ def seg_seg(a, b, c, d):
     return min(seg_dist(a, b, c), seg_dist(a, b, d), seg_dist(c, d, a), seg_dist(c, d, b))
 
 
-VIA_SIZE, VIA_DRILL = 0.5, 0.25
+VIA_SIZE, VIA_DRILL = 0.5, 0.3   # JLCPCB's standard 0.3 mm via hole: a 0.25 mm one adds about $37 to a 4-layer order
 FANOUT_CLEARANCE = 0.16
 
 
@@ -833,7 +834,7 @@ def configure_project():
     default = classes[0]
     default.update({"track_width": NETCLASSES["Default"]["track_width"],
                     "clearance": NETCLASSES["Default"]["clearance"],
-                    "via_diameter": 0.5, "via_drill": 0.25})
+                    "via_diameter": VIA_SIZE, "via_drill": VIA_DRILL})
     out, patterns = [default], []
     for name, spec in NETCLASSES.items():
         if name == "Default":
@@ -1015,7 +1016,7 @@ def verify_rules(board):
     want = NETCLASSES["Default"]
     got = (round(pcbnew.ToMM(d.GetClearance()), 3), round(pcbnew.ToMM(d.GetTrackWidth()), 3),
            round(pcbnew.ToMM(d.GetViaDrill()), 3), round(pcbnew.ToMM(ds.m_MinThroughDrill), 3))
-    expect = (want["clearance"], want["track_width"], 0.25, 0.2)
+    expect = (want["clearance"], want["track_width"], VIA_DRILL, 0.2)
     classes = sorted(str(k) for k in ds.m_NetSettings.m_NetClasses.keys())
     if got != expect or classes != sorted(k for k in NETCLASSES if k != "Default"):
         sys.exit("design rules not loaded from %s: got %s, classes %s. Re-run the generator; do not run "

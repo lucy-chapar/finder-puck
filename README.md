@@ -293,7 +293,7 @@ footprint. `make_models.py` refuses to overwrite a real model.
   2026-10-20, and the tool is deprecated in favour of JLCPCB's Fabrication Toolkit, which carries the same
   table). The JST SH (J5) is not in that table: 180° is assumed because KiCad draws both horizontal JST
   footprints the same way, so confirm it in the preview along with pin 1 of every polarised part, especially
-  U2–U5. Gerbers, drills and the CPL share the drill/place origin. Order with "min via hole 0.25 mm" and edge rails; tell them the switch knob (2 mm at 245°)
+  U2–U5. Gerbers, drills and the CPL share the drill/place origin. Order with JLCPCB's standard 0.3 mm minimum via hole (the vias are 0.3/0.5 mm) and edge rails; tell them the switch knob (2 mm at 245°)
   protrudes past the round outline and that the notch at 304° is intended.
 - **Bolts:** M2.5 × 12 socket cap, aluminium (non-magnetic, matters for the compass 7 mm from one of them),
   into Ruthex RX-M2.5x5.7 inserts (Ø4.6 knurl, 4.0 mm hole; the shell has 4.2). Print a hole coupon
