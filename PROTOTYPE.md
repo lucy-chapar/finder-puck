@@ -45,7 +45,8 @@ Upload from `fab/`: `finder_puck_gerbers.zip`, `finder_puck_bom.csv`, `finder_pu
   power switch's knob overhangs the edge at about 7 o'clock on purpose. Vias are 0.3 mm holes, JLCPCB's standard
   minimum (no surcharge).
 - PCBA: top side only, **Standard** PCBA (the ESP32-S3 module, the LGA sensors and the 2020 LEDs rule out
-  Economic). Order 5 boards and assemble 2, or 3 if you want a spare for the fiddly panel soldering.
+  Economic). Order 5 boards and assemble 2 for one pair, or 4 for two pairs (5 is the most a 5-board order
+  assembles).
 - Every part on the BOM has an LCSC number. Check stock on the day; extended parts carry JLCPCB's small
   per-part fee. On 2026-12-04 the SAM-M10Q GPS (U3, C5443880) was out of stock: bring it in through JLCPCB's
   Global Sourcing first, or set U3 to "Do not place" and fit a distributor's module by hand with hot air.
@@ -54,13 +55,15 @@ Upload from `fab/`: `finder_puck_gerbers.zip`, `finder_puck_bom.csv`, `finder_pu
   pin 1 is ANT, the corner nearest the U.FL J4), the LEDs' marked corner, Q1–Q3 and the connectors before paying.
 - J3 (the panel), TP1–TP8 and H1–H5 are not assembled parts.
 
-### Parts to buy for two pucks
+### Parts to buy for each pair
 
 The sources in README's [Shopping list](README.md#shopping-list) still apply; this is the short version.
+Quantities are for one pair (two pucks): double them for two pairs.
 
 | Part | Qty | Notes |
 |---|---|---|
 | 1.28″ GC9A01 round IPS panel, bare, 12-pin 0.7 mm solder FPC (DisplayModule DM-TFTR128-446 type) | 3–4 | Order with the boards: pin 1, the pinout and the tail were checked against the maker's drawing (README, "Before ordering") |
+| u-blox SAM-M10Q-00B GPS module | 2 | Only if U3 was left unplaced at JLCPCB (it was out of stock there on 2026-12-04; DigiKey 16672678 expected stock on 2026-12-08). Solder it onto U3's pads by hand with flux and hot air or a hot plate |
 | 1S LiPo 503450, at most 34.5 × 52 × 5.3 mm, protection board, JST PH 2.0 plug | 2–3 | Meter the plug: `+` must be on J2 pin 1 (marked `+`). Swap the crimps if not |
 | Ø10 mm coin vibration motor, at most 3.4 mm thick | 2–3 | Buy one with a JST SH 1.0 mm 2-pin plug if you can find it; otherwise solder its leads to half a pre-crimped SH lead and click the contacts into an SHR-02V-S housing on the bench. Polarity does not matter |
 | 915 MHz adhesive flex antenna with a U.FL pigtail of at least 100 mm | 2–3 | Up to about 50 × 12 mm fits on the inside wall (the sealed case needed 7 mm tall) |
