@@ -12,7 +12,19 @@ struct Shot {
   const char *name;
   UiState s;
   uint32_t ms;
+  bool selfTest = false;
 };
+
+// A bench self-test half way through (the button check is still waiting).
+static void drawSelfTest() {
+  static const char *const names[] = {"Display", "Accel", "Compass", "GPS", "LoRa",
+                                      "Battery", "USB", "LEDs", "Motor", "Button"};
+  static const int8_t results[] = {SELFTEST_LOOK, SELFTEST_PASS, SELFTEST_PASS, SELFTEST_PASS, SELFTEST_FAIL,
+                                   SELFTEST_PASS, SELFTEST_LOOK, SELFTEST_LOOK, SELFTEST_LOOK, SELFTEST_PENDING};
+  static const char details[][16] = {"read this?", "LIS3DH 0x18", "LIS2MDL 0x1E", "NMEA 9600 baud",
+                                     "SX1276", "3.91 V", "in, charging", "4 x R, G, B, W", "3 buzzes", ""};
+  uiSelfTest(names, results, details, 10, "Press the button");
+}
 
 int main(int argc, char **argv) {
   uiBegin();
@@ -59,13 +71,15 @@ int main(int argc, char **argv) {
   shots.push_back({"toast", s, 0});
   s.toast = nullptr; s.hint = "release: pair";
   shots.push_back({"hold_hint", s, 0});
+  s = UiState(); shots.push_back({"self_test", s, 0, true});
 
   const int cols = 4, rows = (shots.size() + cols - 1) / cols, W = 240, G = 8;
   const int SW = cols * (W + G) + G, SH = rows * (W + G) + G;
   std::vector<uint8_t> img(SW * SH * 3, 255);
   for (size_t i = 0; i < shots.size(); i++) {
     previewMillis = shots[i].ms;
-    uiDraw(shots[i].s);
+    if (shots[i].selfTest) drawSelfTest();
+    else uiDraw(shots[i].s);
     int ox = G + (i % cols) * (W + G), oy = G + (i / cols) * (W + G);
     for (int y = 0; y < W; y++)
       for (int x = 0; x < W; x++) {

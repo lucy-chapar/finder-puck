@@ -53,6 +53,27 @@ PUCK_SECRET="some long random phrase" pio run -e puck_a -t upload
 Anyone with the same phrase can read and fake that pair's positions. For real use, pair with the button
 (below), which replaces the build-time pairing.
 
+## Bench self-test
+
+Test each board with its panel soldered on, on USB power and with the battery plugged in, before it goes into a
+case. The self-test runs by itself on the first boot after flashing (empty NVS), and again whenever the button is
+held at the end of the start-up screen (holding it *before* power-up enters the ROM's download mode instead), or
+on the serial command `t`. One line per check, also printed on the serial port:
+
+| Line | Checks | Result |
+|---|---|---|
+| Display | that you can read the list | LOOK |
+| Accel, Compass | LIS3DH (0x18) and LIS2MDL (0x1E) answer their WHO_AM_I | PASS / FAIL |
+| GPS | an NMEA sentence within 3 s | PASS / FAIL |
+| LoRa | RadioLib found the SX1276 (it checks the version register) | PASS / FAIL |
+| Battery | 3.0 to 4.35 V on the divider | PASS / FAIL |
+| USB | VBUS and charge state, as read | LOOK |
+| LEDs | each LED red, green, blue, white in chain order, then all white | LOOK |
+| Motor | three buzzes | LOOK |
+| Button | a press within 10 s | PASS / FAIL |
+
+Press the button once more to leave it. A GPS fix and radio range are checked with the pair outdoors, not here.
+
 ## Using it
 
 | Button | Action |
@@ -150,6 +171,7 @@ All pins are in [src/config.h](src/config.h) and match `PARTS` in `tools/generat
 | LEDs, motor, button | WS2812B data IO38 (220 Ω series), motor IO7 (see below), button IO0 |
 | Sensing | Battery IO1 (VSYS/2), charger STAT IO6 (100k/150k divider), USB present IO15 (100k/150k divider) |
 | Boot logs | UART0 (TX IO43, RX IO44) on test pads TP1/TP2 |
+| Fixture | Pogo pads TP3–TP8 on the back: 3V3, GND, USB D+, USB D−, EN, IO0 |
 
 **Motor on IO7:** `PIN_MOTOR` drives the gate of the AO3400A (Q1) that switches the coin motor; high is on, and
 `setup()` drives it low before anything else. It used to be IO39, but IO39 is pulled high during reset and would

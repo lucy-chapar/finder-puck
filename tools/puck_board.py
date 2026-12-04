@@ -26,6 +26,9 @@ CX = CY = RADIUS                # centre, in board coordinates
 BOARD_W = BOARD_H = 2 * RADIUS  # bounding box
 THICKNESS = 1.6
 
+LORA_ANT_PAD = "1"              # Ra-01H pad 1 is ANT
+BACK_SIDE = ("TP3", "TP4", "TP5", "TP6", "TP7", "TP8")   # pogo pads on B.Cu
+
 FREEROUTING = os.environ.get("FREEROUTING_JAR", "")
 
 # Clock positions on the face: 12 o'clock is board y = 0 (away from the body), 3 o'clock is +x.
@@ -61,10 +64,11 @@ MOTOR_POCKET = (62.0, 27.0)                  # coin motor on the shell floor (3 
 # ref: (x, y, rotation) in mm from the top-left of the board's bounding box.
 PLACEMENT = {
     # Modules: GPS patch at 12 o'clock under an open sky window; ESP32 radial at 9 o'clock
-    # with its PCB antenna on the rim; LoRa module under the panel; USB-C mouth at 3 o'clock.
+    # with its PCB antenna on the rim; LoRa module under the panel (turned so its ANT pad faces the
+    # U.FL and its SPI pads face the ESP32); USB-C mouth at 3 o'clock.
     "U3": (36.0, 9.0, 180),   # UART pads toward the ESP32 side; corners 0.4 mm inside the edge
     "U1": (14.25, 36.0, 90),
-    "U2": (40.5, 36.0, 0),
+    "U2": (40.5, 36.0, 180),
     "J1": (68.15, 36.0, 90),
     "J4": (56.0, 47.5, 0),    # outside the ring wall; rotation chosen so pad 1 faces U2's ANT pad
     # Panel FPC pads 3.6 mm inboard of the glass chin; the face button at 6 o'clock.
@@ -75,7 +79,10 @@ PLACEMENT = {
     "J2": (47.0, 60.5, 0),    # 5.6 mm from the wall so the PH plug fits in front of it
     "SW2": (21.9, 66.2, -25), # as far out as the edge clearance allows: the knob reaches the wall
     "J5": (63.5, 22.5, 0),
-    "H5": (56.5, 23.0, 0),
+    "H5": (55.4, 22.6, 90),   # slot for the motor lead and its crimped SH plug, between LED3 and Q1
+    # Pogo pads on the back (flipped), a 2 x 3 grid at 2.54 mm in the open area above SW1.
+    "TP3": (33.46, 57.0, 0), "TP4": (36.0, 57.0, 0), "TP5": (38.54, 57.0, 0),
+    "TP6": (33.46, 59.54, 0), "TP7": (36.0, 59.54, 0), "TP8": (38.54, 59.54, 0),
     # Power FET and its pull-up between the radio and the USB-C; the switch only drives the gate.
     "Q3": (58.0, 37.5, 0), "R22": (58.0, 34.8, 0),
     # Beacon LEDs on the diagonals just outside the diffuser ring wall.
@@ -119,7 +126,7 @@ PLACEMENT = {
 
 # Component heights (mm above the board) for the case and the under-panel check.
 HEIGHTS = {
-    "ESP32-S3-WROOM-1": 3.1, "ublox_SAM-M8Q": 6.35, "HOPERF_RFM9XW_SMD": 2.2,
+    "ESP32-S3-WROOM-1": 3.1, "ublox_SAM-M8Q": 6.35, "Ai-Thinker-Ra-01-LoRa": 3.2,
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": 3.3, "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": 4.5,
     "JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal": 2.9, "U.FL_Hirose_U.FL-R-SMT-1_Vertical": 1.9,
     "SW_SPST_PTS645": 5.0, "SW_SPDT_PCM12": 2.5, "SOT-23": 1.1, "SOT-23-5": 1.1,
@@ -136,7 +143,7 @@ MODELS = {
     "ublox_SAM-M8Q": ("ublox_SAM-M8Q.step", (-7.65, 7.65, 0), (-90, 0, 0)),
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": ("USB_C_Receptacle_HRO_TYPE-C-31-M-12.step", (0, -1.09, 0), (-90, 0, 0)),
     "LED_WS2812B-2020_PLCC4_2.0x2.0mm": ("LED_WS2812B-2020_PLCC4_2.0x2.0mm.step", (0, 0, 0), (0, 0, 180)),
-    "HOPERF_RFM9XW_SMD": ("HOPERF_RFM9XW_SMD.step", (0, 0, 0), (0, 0, 0)),
+    "Ai-Thinker-Ra-01-LoRa": ("Ai-Thinker-Ra-01-LoRa.step", (0, 0, 0), (0, 0, 0)),
     "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": ("JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal.step", (0, 0, 0), (0, 0, 0)),
     "JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal": ("JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal.step", (0, 0, 0), (0, 0, 0)),
     "LCD_FPC_12P_P0.70mm_Solder": ("LCD_FPC_12P_P0.70mm_Solder.step", (0, 0, 0), (0, 0, 0)),
@@ -391,6 +398,27 @@ def add_rule_areas(board):
     h = 5.8   # the pad ring is at 6.6, so the module's own escape stubs and vias stay legal
     rule_area(board, "GPS_NO_TRACES", [(x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)],
               cu, tracks=True, vias=True)
+    # Freerouting ignores the edge clearance of unplated holes: keep tracks and vias off the motor slot.  The area
+    # follows the slot's rounded ends (a box blocks the routing channels beside it) and stays 0.32 mm out, just over
+    # the 0.3 mm copper-to-edge rule; its vertices sit on a circumscribed polygon, so the arcs are never cut.
+    sx, sy, srot = PLACEMENT["H5"]
+    w, h = gp.SLOT
+    if srot % 180:
+        w, h = h, w
+    r = min(w, h) / 2 + 0.32
+    step = 15
+    rv = r / math.cos(math.radians(step / 2))
+    if w >= h:
+        ends = [((sx + w / 2 - h / 2, sy), -90), ((sx - w / 2 + h / 2, sy), 90)]
+    else:
+        ends = [((sx, sy - h / 2 + w / 2), 180), ((sx, sy + h / 2 - w / 2), 0)]
+    pts = []
+    for (cx, cy), a0 in ends:
+        for k in range(180 // step + 1):
+            t = math.radians(a0 + k * step)
+            pts.append((cx + rv * math.cos(t), cy + rv * math.sin(t)))
+    rule_area(board, "MOTOR_SLOT_KEEPOUT", pts,
+              (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu), tracks=True, vias=True)
     # The case bosses (7.5 mm) press on the bolt pads: nothing may straddle the boss edge.
     for i, a in enumerate(BOLT_ANGLES):
         bx, by = at_angle(a, BOLT_R)
@@ -497,7 +525,7 @@ def check_layout(board):
     for fp in board.GetFootprints():
         ref = fp.GetReference()
         fp.BuildCourtyardCaches()
-        bb = fp.GetCourtyard(pcbnew.F_CrtYd).BBox()
+        bb = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd).BBox()
         l, t = pcbnew.ToMM(bb.GetLeft()) - OX, pcbnew.ToMM(bb.GetTop()) - OY
         r, b = pcbnew.ToMM(bb.GetRight()) - OX, pcbnew.ToMM(bb.GetBottom()) - OY
         if ref == "U1":   # courtyard includes the antenna keep-out; use the module body
@@ -508,9 +536,9 @@ def check_layout(board):
         if ref not in ("J1", "SW2") and r_max > RADIUS:   # USB-C shell and switch knob overhang by design
             problems.append("%s courtyard reaches r %.2f, past the board edge" % (ref, r_max))
         inside = any(((cx - CX) ** 2 + (cy - CY) ** 2) ** 0.5 < PANEL["under_panel_r"] for cx, cy in corners)
-        if inside and footprint_height(fp) > PANEL["max_height_under"]:
+        if inside and not fp.IsFlipped() and footprint_height(fp) > PANEL["max_height_under"]:
             problems.append("%s is %.1f mm tall under the panel" % (ref, footprint_height(fp)))
-        if ref != "J3" and l < x1 and r > x0 and t < y1 and b > y0:
+        if ref != "J3" and not fp.IsFlipped() and l < x1 and r > x0 and t < y1 and b > y0:
             problems.append("%s lies under the folded FPC tab" % ref)
         if ref not in ("H1", "H2", "H3", "H4"):
             for a in BOLT_ANGLES:
@@ -580,6 +608,8 @@ def place(pads, comps, uuids):
         fp.SetProperty("Sheetfile", gp.NAME + ".kicad_sch")
         fp.SetProperty("Sheetname", "")
         board.Add(fp)
+        if ref in BACK_SIDE:
+            fp.Flip(fp.GetPosition(), False)     # needs the board: flip after adding
         for pad in fp.Pads():
             key = (ref, pad.GetNumber())
             if key in pads:
@@ -598,13 +628,16 @@ def place(pads, comps, uuids):
                     ls = z.GetLayerSet()
                     ls.AddLayer(pcbnew.In2_Cu)
                     z.SetLayerSet(ls)
-            # The module's thermal vias come with 0.2 mm drills; 0.25 matches the rest of the board.
+            # The module's thermal vias come with 0.2 mm drills; 0.25 matches the rest of the board.  They sit
+            # inside the exposed pad, so a thermal relief there can only get one spoke: connect them solid.
             for pad in fp.Pads():
                 if 0 < pad.GetDrillSize().x < pcbnew.FromMM(0.25):
                     pad.SetDrillSize(pcbnew.VECTOR2I(pcbnew.FromMM(0.25), pcbnew.FromMM(0.25)))
+                if pad.GetDrillSize().x > 0 and pad.GetNumber() == "41":
+                    pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
         if ref == "J4":
             # Turn the U.FL so its signal pad faces U2's antenna pad and its ground pads do not sit in between.
-            ant = board.FindFootprintByReference("U2").FindPadByNumber("9").GetPosition()
+            ant = board.FindFootprintByReference("U2").FindPadByNumber(LORA_ANT_PAD).GetPosition()
             best = None
             for deg in (0, 90, 180, 270):
                 fp.SetOrientationDegrees(deg)
@@ -646,7 +679,7 @@ def preroute_antenna(board):
     auto-router cannot take it through vias or across the 3.3 V plane.  No vias may land beside it
     or around the U.FL's signal pad (the fan-out and Freerouting both respect the rule areas)."""
     import pcbnew
-    a = board.FindFootprintByReference("U2").FindPadByNumber("9")
+    a = board.FindFootprintByReference("U2").FindPadByNumber(LORA_ANT_PAD)
     b = board.FindFootprintByReference("J4").FindPadByNumber("1")
     ax, ay = pcbnew.ToMM(a.GetPosition().x) - OX, pcbnew.ToMM(a.GetPosition().y) - OY
     bx, by = pcbnew.ToMM(b.GetPosition().x) - OX, pcbnew.ToMM(b.GetPosition().y) - OY
@@ -708,8 +741,7 @@ def fanout(board, net_names):
         net = pad.GetNetname()
         if net not in net_names or pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
             continue
-        if not pad.IsOnLayer(pcbnew.F_Cu):
-            continue
+        side = pcbnew.F_Cu if pad.IsOnLayer(pcbnew.F_Cu) else pcbnew.B_Cu   # the pogo pads are on the back
         c = pad.GetPosition()
         bb = pad.GetBoundingBox()
         half = max(bb.GetWidth(), bb.GetHeight()) / 2
@@ -738,7 +770,7 @@ def fanout(board, net_names):
                         if shape.Collide(via, MM(gap)):
                             ok = False
                             break
-                        if layer == pcbnew.F_Cu and other.GetNetname() != net and \
+                        if layer == side and other.GetNetname() != net and \
                                 shape.Collide(stub, MM(FANOUT_CLEARANCE)):
                             ok = False
                             break
@@ -776,7 +808,7 @@ def fanout(board, net_names):
         t.SetStart(c)
         t.SetEnd(v)
         t.SetWidth(stub_w)
-        t.SetLayer(pcbnew.F_Cu)
+        t.SetLayer(side)
         t.SetNet(pad.GetNet())
         t.SetLocked(True)
         board.Add(t)
@@ -849,9 +881,9 @@ SILK = [
     ("TX RX", 12.5, 18.3, 0.8, 0),
 ]
 BACK_SILK = [
-    ("FINDER PUCK", CX, 47.0, 1.5),
-    ("1 [ ]    2 [ ]", CX, 52.0, 1.0),
-    ("v%s  %s" % (gp.REV, gp.DATE[:7]), CX, 54.5, 0.8),
+    ("FINDER PUCK", CX, 45.0, 1.5),
+    ("1 [ ]    2 [ ]", CX, 49.5, 1.0),
+    ("v%s  %s" % (gp.REV, gp.DATE[:7]), CX, 52.5, 0.8),
 ]
 
 
@@ -937,7 +969,7 @@ def check_routing(board):
     if len(feed) != 1 or feed[0].Type() == pcbnew.PCB_VIA_T or feed[0].GetLayer() != pcbnew.F_Cu:
         problems.append("the LoRa feed is not a single F.Cu track (%d items)" % len(feed))
     else:
-        a = board.FindFootprintByReference("U2").FindPadByNumber("9").GetPosition()
+        a = board.FindFootprintByReference("U2").FindPadByNumber(LORA_ANT_PAD).GetPosition()
         b = board.FindFootprintByReference("J4").FindPadByNumber("1").GetPosition()
         ends = {(feed[0].GetStart().x, feed[0].GetStart().y), (feed[0].GetEnd().x, feed[0].GetEnd().y)}
         if ends != {(a.x, a.y), (b.x, b.y)} or feed[0].GetWidth() != pcbnew.FromMM(NETCLASSES["RF"]["track_width"]):
@@ -1031,7 +1063,7 @@ def finish():
 # Manufacturer part numbers for the assembly BOM, and the LCSC numbers that are known
 # (check every one against JLCPCB's catalogue before ordering: basic/extended status moves).
 MPN = {
-    "U1": "Espressif ESP32-S3-WROOM-1-N8", "U2": "HopeRF RFM95W-915S2", "U3": "u-blox SAM-M10Q-00B",
+    "U1": "Espressif ESP32-S3-WROOM-1-N8", "U2": "Ai-Thinker Ra-01H", "U3": "u-blox SAM-M10Q-00B",
     "U4": "ST LIS3DHTR", "U5": "ST LIS2MDLTR", "U6": "Microchip MCP73831T-2ACI/OT",
     "U7": "Diodes AP2112K-3.3TRG1", "Q1": "AOS AO3400A", "Q2": "AOS AO3400A", "Q3": "AOS AO3401A",
     "D1": "1N4148W", "D2": "Hubei KENTO KT-0603R", "LED": "Worldsemi WS2812B-2020-V6", "J1": "HRO TYPE-C-31-M-12",
@@ -1039,7 +1071,7 @@ MPN = {
     "SW1": "C&K PTS645SL50SMTR92LFS", "SW2": "C&K PCM12SMTR",
 }
 LCSC = {
-    "U1": "C2913198", "U3": "C5443880", "U4": "C15134", "U5": "C919695", "U6": "C424093", "U7": "C51118",
+    "U1": "C2913198", "U2": "C503593", "U3": "C5443880", "U4": "C15134", "U5": "C919695", "U6": "C424093", "U7": "C51118",
     "Q1": "C20917", "Q2": "C20917", "Q3": "C15127", "D1": "C81598", "D2": "C2286", "J1": "C165948",
     "J2": "C295747", "J4": "C88373", "J5": "C160402",
     "SW1": "C221877", "SW2": "C221841", "LED": "C52917434",   # the V6 WS2812B-2020 also runs from 3.3 V (extended part)
@@ -1090,7 +1122,7 @@ def write_features(board):
     parts = {}
     for fp in board.GetFootprints():
         fp.BuildCourtyardCaches()
-        cy = fp.GetCourtyard(pcbnew.F_CrtYd).BBox()
+        cy = fp.GetCourtyard(pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd).BBox()
         pos = fp.GetPosition()
         parts[fp.GetReference()] = {
             "x": pcbnew.ToMM(pos.x) - OX, "y": pcbnew.ToMM(pos.y) - OY,

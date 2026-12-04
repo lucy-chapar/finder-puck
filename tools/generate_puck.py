@@ -39,8 +39,8 @@ FP_LIB = os.path.join(LIB_DIR, "finder_puck.pretty")
 LIB = "FinderPuck"
 
 TITLE = "Finder Puck"
-DATE = "2026-10-19"
-REV = "0.1"
+DATE = "2026-12-04"
+REV = "0.2"
 
 f, q = gk.f, gk.q
 
@@ -61,6 +61,11 @@ C0805 = "Capacitor_SMD:C_0805_2012Metric"
 
 GND = "GND"
 V3 = "+3V3"
+
+# KiCad 7.0.9 renamed the USB 2.0 receptacle symbol (same pins); use whichever the installed library has.
+USB_C_SYMBOL = "Connector:USB_C_Receptacle_USB2.0"
+if '(symbol "USB_C_Receptacle_USB2.0" ' not in open(os.path.join(gk.STOCK_SYM, "Connector.kicad_sym")).read():
+    USB_C_SYMBOL = "Connector:USB_C_Receptacle_USB2.0_16P"
 
 ESP32_PINS = [  # ESP32-S3-WROOM-1 pad, name, ERC type
     (1, "GND", "power_in"), (2, "3V3", "power_in"), (3, "EN", "input"),
@@ -90,9 +95,11 @@ PARTS = [
         # Round LCD on its own SPI host (SPI3 through the GPIO matrix).
         23: "LCD_DC", 24: "LCD_RST", 25: "LCD_BL", 33: "ESP_LCD_SCK", 34: "ESP_LCD_MOSI", 35: "LCD_CS",
         6: "CHG_SENSE", 8: "VBUS_SENSE", 36: "U0RXD", 37: "U0TXD"}),
-    ("U2", "RF_Module:RFM95W-915S2", "RFM95W-915S2", "RF_Module:HOPERF_RFM9XW_SMD", {
-        1: GND, 8: GND, 10: GND, 2: "LORA_MISO", 3: "LORA_MOSI", 4: "LORA_SCK",
-        5: "LORA_NSS", 6: "LORA_RST", 9: "LORA_ANT", 13: V3, 14: "LORA_DIO0", 15: "LORA_DIO1"}),
+    # Ai-Thinker Ra-01H: SX1276 for 803-930 MHz in the Ra-01 package (17 x 16 x 3.2 mm, 2 x 8 stamp holes
+    # at 2.0 mm), stocked by JLCPCB (LCSC C503593), so it is placed by the assembler instead of consigned.
+    ("U2", "RF_Module:Ai-Thinker-Ra-01", "Ra-01H", "RF_Module:Ai-Thinker-Ra-01-LoRa", {
+        2: GND, 9: GND, 16: GND, 1: "LORA_ANT", 3: V3, 4: "LORA_RST", 5: "LORA_DIO0", 6: "LORA_DIO1",
+        12: "LORA_SCK", 13: "LORA_MISO", 14: "LORA_MOSI", 15: "LORA_NSS"}),
     ("U3", "RF_GPS:SAM-M8Q", "SAM-M10Q", "RF_GPS:ublox_SAM-M8Q", {
         1: GND, 4: GND, 5: GND, 6: GND, 10: GND, 11: GND, 15: GND, 16: GND, 20: GND,
         2: V3, 3: V3, 17: V3, 13: "GPS_TX", 14: "GPS_RX"}),
@@ -117,7 +124,7 @@ PARTS = [
         3: "LED_D2", 1: "LED_D3", 4: "VSYS", 2: GND}),
     ("LED4", LIB + ":WS2812B-2020", "WS2812B-2020", "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", {
         3: "LED_D3", 4: "VSYS", 2: GND}),
-    ("J1", "Connector:USB_C_Receptacle_USB2.0", "USB-C", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", {
+    ("J1", USB_C_SYMBOL, "USB-C", "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12", {
         "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS",
         "A1": GND, "A12": GND, "B1": GND, "B12": GND, "S1": GND,
         "A5": "CC1", "B5": "CC2", "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DN", "B7": "USB_DN"}),
@@ -194,16 +201,25 @@ PARTS = [
     # UART0 test pads (boot log) and the four through-PCB mounting holes (pads tied to ground).
     ("TP1", "Connector:TestPoint", "U0TXD", "TestPoint:TestPoint_Pad_D1.0mm", {1: "U0TXD"}),
     ("TP2", "Connector:TestPoint", "U0RXD", "TestPoint:TestPoint_Pad_D1.0mm", {1: "U0RXD"}),
+    # Pogo-pin pads on the back, 2.54 mm grid, for flashing and testing a board on a fixture:
+    # power, ground, native USB and the two strapping lines (EN resets, IO0 low at reset = download).
+    ("TP3", "Connector:TestPoint", "+3V3", "TestPoint:TestPoint_Pad_D1.5mm", {1: V3}),
+    ("TP4", "Connector:TestPoint", "GND", "TestPoint:TestPoint_Pad_D1.5mm", {1: GND}),
+    ("TP5", "Connector:TestPoint", "USB D+", "TestPoint:TestPoint_Pad_D1.5mm", {1: "USB_DP"}),
+    ("TP6", "Connector:TestPoint", "USB D-", "TestPoint:TestPoint_Pad_D1.5mm", {1: "USB_DN"}),
+    ("TP7", "Connector:TestPoint", "EN", "TestPoint:TestPoint_Pad_D1.5mm", {1: "EN"}),
+    ("TP8", "Connector:TestPoint", "IO0", "TestPoint:TestPoint_Pad_D1.5mm", {1: "BTN"}),
     ("H1", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
     ("H2", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
     ("H3", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
     ("H4", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad", {1: GND}),
-    # The coin motor's lead comes up from the shell floor through this hole, next to J5.
-    ("H5", "Mechanical:MountingHole", "Motor lead", LIB + ":Hole_2.5mm_NPTH", {}),
+    # The coin motor's lead comes up from the shell floor through this slot, next to J5.  It passes a
+    # JST SHR-02V-S housing (4.0 x 2.95 mm), so the motor can come with its plug already crimped on.
+    ("H5", "Mechanical:MountingHole", "Motor lead", LIB + ":Slot_6.0x4.0mm_NPTH", {}),
 ]
 
 # Parts that exist on the board but are not placed by the assembler.
-NOT_ASSEMBLED = ("J3", "TP1", "TP2", "H1", "H2", "H3", "H4", "H5")
+NOT_ASSEMBLED = ("J3", "TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "H1", "H2", "H3", "H4", "H5")
 
 POWER_NETS = {GND: "power:GND", V3: "power:+3V3", "VBUS": "power:VBUS",
               "VBAT": LIB + ":VBAT", "VSYS": LIB + ":VSYS"}
@@ -324,17 +340,23 @@ def lcd_fpc_footprint():
     open(path, "w").write(text)
 
 
-def hole_footprint():
-    """A plain 2.5 mm hole for a wire or coax with a courtyard that only covers the hole itself
+SLOT = (6.0, 4.0)   # motor lead slot: a crimped JST SHR-02V-S (4.0 x 2.95 mm) passes with its wires
+
+
+def slot_footprint():
+    """An unplated oval slot for the motor lead and its plug, with a courtyard that only covers the slot
     (KiCad's MountingHole footprints reserve room for a screw head)."""
     gk.FP_LIB = FP_LIB
-    fp = gk.Footprint("Hole_2.5mm_NPTH", "2.5 mm unplated hole for a lead or pigtail", "hole npth 2.5mm")
-    fp.body.append('  (pad "" np_thru_hole circle (at 0 0) (size 2.5 2.5) (drill 2.5) (layers "*.Cu" "*.Mask") (tstamp %s))\n' % uid("hole25"))
-    fp.rect(-1.65, -1.65, 1.65, 1.65, "F.CrtYd", 0.05)
-    fp.text("reference", "REF**", 0, -2.6, "F.Fab", size=0.7, thick=0.1)
-    fp.text("value", "Hole_2.5mm_NPTH", 0, 2.6, "F.Fab", size=0.7, thick=0.1)
+    w, h = SLOT
+    name = "Slot_%.1fx%.1fmm_NPTH" % SLOT
+    fp = gk.Footprint(name, "%.1f x %.1f mm unplated slot for a lead with a JST SH plug on it" % SLOT, "slot npth oval")
+    fp.body.append('  (pad "" np_thru_hole oval (at 0 0) (size %s %s) (drill oval %s %s) (layers "*.Cu" "*.Mask") (tstamp %s))\n'
+                   % (f(w), f(h), f(w), f(h), uid("slot")))
+    fp.rect(-w / 2 - 0.15, -h / 2 - 0.15, w / 2 + 0.15, h / 2 + 0.15, "F.CrtYd", 0.05)
+    fp.text("reference", "REF**", 0, -h / 2 - 1.0, "F.Fab", size=0.7, thick=0.1)
+    fp.text("value", name, 0, h / 2 + 1.0, "F.Fab", size=0.7, thick=0.1)
     fp.write()
-    path = os.path.join(FP_LIB, "Hole_2.5mm_NPTH.kicad_mod")
+    path = os.path.join(FP_LIB, name + ".kicad_mod")
     text = open(path).read().replace("(attr through_hole)", "(attr exclude_from_pos_files exclude_from_bom)")
     open(path, "w").write(text)
 
@@ -342,7 +364,7 @@ def hole_footprint():
 def write_libraries():
     os.makedirs(FP_LIB, exist_ok=True)
     lcd_fpc_footprint()
-    hole_footprint()
+    slot_footprint()
     custom = {
         LIB + ":ESP32-S3-WROOM-1": esp32_symbol(),
         LIB + ":WS2812B-2020": ws2812_symbol(),
@@ -476,7 +498,7 @@ class LabelSchematic(gk.Schematic):
                      "    (comment 1 %s)\n    (comment 2 %s)\n  )\n\n" % (
                          q(TITLE), q(DATE), q(REV),
                          q("Two pucks point at each other: GPS + compass + LoRa, round radar screen"),
-                         q("ESP32-S3-WROOM-1, RFM95W 915 MHz, SAM-M10Q, LIS3DH + LIS2MDL, GC9A01 round LCD, 1S LiPo")))
+                         q("ESP32-S3-WROOM-1, Ra-01H 915 MHz, SAM-M10Q, LIS3DH + LIS2MDL, GC9A01 round LCD, 1S LiPo")))
             fh.write("  (lib_symbols\n")
             for lib_id in sorted(self.libs):
                 short = lib_id.split(":")[1]
@@ -506,7 +528,7 @@ def build_schematic(libs):
     sch = LabelSchematic(libs)
     order = ["U1", "U2", "U3", "U4", "U5", "U6", "U7", "J1", "J3", "SW2", "J2", "J4",
              "LED1", "LED2", "LED3", "LED4", "Q1", "Q2", "Q3", "D1", "J5", "SW1", "D2",
-             "TP1", "TP2", "H1", "H2", "H3", "H4", "H5"] + \
+             "TP1", "TP2", "TP3", "TP4", "TP5", "TP6", "TP7", "TP8", "H1", "H2", "H3", "H4", "H5"] + \
         ["R%d" % i for i in range(1, 27)] + ["C%d" % i for i in range(1, 23)]
     parts = {p[0]: p for p in PARTS}
     x0, x_max = 22.86, 570.0
@@ -542,7 +564,7 @@ def build_schematic(libs):
     complete_x = x0
     sch.text(
         "FINDER PUCK\n"
-        "ESP32-S3 swaps GPS positions with its partner over LoRa (RFM95W, 915 MHz), reads heading\n"
+        "ESP32-S3 swaps GPS positions with its partner over LoRa (Ra-01H, SX1276, 915 MHz), reads heading\n"
         "from LIS2MDL + LIS3DH, and draws a radar arrow and distance on a 1.28in round GC9A01 LCD (J3).\n"
         "LCD: own SPI host, SCK IO40, MOSI IO41, CS IO42, D/C IO21, RST IO47, backlight PWM IO48 -> Q2.\n"
         "LED1-LED4 strobe as a beacon; the motor pulses faster as the partner gets closer.\n"

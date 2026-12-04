@@ -1,0 +1,166 @@
+# Finder Puck prototype pair
+
+The quickest way to two working pucks: order the board assembled, print four parts on an FDM printer, and put
+each puck together with four screws. No seals, no crystal, no bezel, no machined shell. It is not waterproof.
+The sealed design in [README.md](README.md) stays the production route; the board is the same for both.
+
+![Prototype, closed](docs/proto-closed.png)
+
+77 mm across, 17.5 mm thick. The display looks out through a window in the lid, the four beacon LEDs shine
+through four holes, and the orange button sits at 6 o'clock.
+
+## What changed on the board (rev 0.2)
+
+These come from the batch manufacturing review, where they were planned for the next board revision. They are
+in this one, because the prototype is the next board.
+
+- **LoRa module:** Ai-Thinker **Ra-01H** (SX1276, 803–930 MHz, LCSC C503593) instead of the HopeRF RFM95W.
+  JLCPCB stocks it, so it is placed with everything else and nothing has to be consigned or hand-soldered.
+  Same chip, so the firmware's radio code is unchanged. It is 17 × 16 × 3.2 mm (1 mm taller than the RFM95W),
+  still under the panel's 3.5 mm limit.
+- **Motor lead slot:** H5 is a 6.0 × 4.0 mm slot instead of a 2.5 mm hole, so a coin motor with a JST SH plug
+  already crimped on passes up through the board and plugs straight into J5. No splicing under the board.
+- **Pogo pads:** six Ø1.5 mm pads on the back at 2.54 mm pitch (TP3–TP8) for a flashing and test fixture:
+
+  | Seen from the front | left | middle | right |
+  |---|---|---|---|
+  | top row (TP3–TP5) | 3V3 | GND | USB D+ |
+  | bottom row (TP6–TP8) | USB D− | EN | IO0 |
+
+  From the back the columns are mirrored. They sit between the board centre and the button, behind the panel's FPC.
+- **Firmware self-test:** a bench test screen that checks every part of a board before it goes into a case
+  (see [Bench test](#2-bench-test-each-board)).
+
+Everything else (parts, pins, outline, bolt holes) is as before, so `firmware/` and the sealed case still fit.
+
+## What to order
+
+### Board (JLCPCB, PCB + assembly)
+
+Upload from `fab/`: `finder_puck_gerbers.zip`, `finder_puck_bom.csv`, `finder_puck_cpl.csv`.
+
+- 4 layers, 1.6 mm, 72 mm round with one edge notch (at about 5 o'clock) and the slot at 2 o'clock. Tell them the
+  power switch's knob overhangs the edge at about 8 o'clock on purpose. Minimum via hole 0.25 mm.
+- PCBA: top side only. Order 5 boards and assemble 2, or 3 if you want a spare for the fiddly panel soldering.
+- Every part on the BOM has an LCSC number. Check stock on the day; extended parts carry JLCPCB's small
+  per-part fee.
+- In the placement preview, check pin 1 of U2 (Ra-01H: pin 1 is ANT, the corner nearest the U.FL J4), U3, U4,
+  U5, J5 and the WS2812s. The Ra-01H has no entry in the rotation table, so it is the one most likely to be
+  turned wrong.
+- J3 (the panel), TP1–TP8 and H1–H5 are not assembled parts.
+
+### Parts to buy for two pucks
+
+The sources in README's [Shopping list](README.md#shopping-list) still apply; this is the short version.
+
+| Part | Qty | Notes |
+|---|---|---|
+| 1.28″ GC9A01 round IPS panel, bare, 12-pin 0.7 mm solder FPC (DisplayModule DM-TFTR128-446 type) | 3–4 | **Buy first** and confirm pin 1 against the board before ordering it (README, "Before ordering") |
+| 1S LiPo 503450, at most 34.5 × 52 × 5.3 mm, protection board, JST PH 2.0 plug | 2–3 | Meter the plug: `+` must be on J2 pin 1 (marked `+`). Swap the crimps if not |
+| Ø10 mm coin vibration motor, at most 3.4 mm thick | 2–3 | Buy one with a JST SH 1.0 mm 2-pin plug if you can find it; otherwise solder its leads to half a pre-crimped SH lead and click the contacts into an SHR-02V-S housing on the bench. Polarity does not matter |
+| 915 MHz adhesive flex antenna with a U.FL pigtail of at least 100 mm | 2–3 | Up to about 50 × 12 mm fits on the inside wall (the sealed case needed 7 mm tall) |
+| M2.5 × 12 socket-head cap screws | 8 + spares | A2 stainless, titanium or aluminium: not plain steel, the compass is 7 mm from one |
+| M2.5 heat-set inserts, Ruthex RX-M2.5x5.7 or similar (OD about 3.5–4.6 mm, 4.0–5.7 mm long) | 8 + spares | The base's holes are 4.2 mm; print a coupon if your inserts are a different make |
+| Double-sided foam tape, about 0.5–1 mm | 1 roll | Battery to the floor, and the motor if it has no pad |
+| Kapton tape or a 0.2 mm PET sheet, 36 × 52 mm | 2 pieces | Between the battery and the back of the board |
+| Filament: PETG or PLA, black (and orange for the cap) | about 50 g for two | PETG survives a hot car, PLA does not |
+| Optional: 3 mm clear acrylic rod | 30 cm | Cut 7 mm pieces and press them into the beacon holes as light pipes |
+
+Tools: soldering iron with a fine tip and flux (panel FPC, heat-set inserts), 2 mm hex key, multimeter,
+tweezers, USB-C cable.
+
+## 1. Print the parts
+
+Files: `case/proto/finder_puck_proto_{base,lid,ring,cap}.stl`, already turned the right way up for the bed.
+Two of each for a pair.
+
+![The four parts on the bed](docs/proto-print-bed.png)
+
+| Part | On the bed | Settings | Size, volume |
+|---|---|---|---|
+| Base | floor down | 0.2 mm layers, 3 walls, 15–20 % infill, no supports (the USB-C and switch openings bridge 14 mm and 7.5 mm) | 77 × 77 × 17.5 mm, 15 cm³ |
+| Lid | face down | 0.12–0.16 mm layers for a clean face, 3 walls, no supports. The textured plate gives the face its finish | 74 × 74 × 8 mm, 6 cm³ |
+| Ring | top down | 0.12 mm layers, no supports. The ledge is a 0.8 mm overhang and the arc over the GPS is a single 0.55 mm wall; let the slicer print thin walls | 38 × 36 × 5.5 mm |
+| Cap | top down, orange | 0.12 mm layers, no supports | Ø10.4 × 5.5 mm |
+
+The fits are 0.3 mm a side (lid in the base's rebate, cap in its bore, panel in the ring), which a tuned Bambu
+printer holds with its default flow and XY compensation. If the lid is tight in the rebate, set the slicer's XY
+hole/contour compensation rather than editing the model.
+
+## 2. Bench-test each board
+
+Do this outside the case, so a bad joint is found while everything is still reachable.
+
+1. **Panel:** put the ring on the board (its open side at 6 o'clock, over the FPC pads J3). With the panel face
+   down above the 6 o'clock edge, solder its FPC to J3 (pin 1 as you checked it), then fold the panel over onto
+   the ring's ledge, glass up. The FPC folds under the glass and passes through the ring's gap.
+2. **Plug in** the motor (J5, 2 o'clock), the antenna (J4, next to the LoRa module; always before the radio
+   transmits) and the battery (J2, 5 o'clock, after metering its polarity).
+3. **Flash** over USB-C: `cd firmware && pio run -e puck_a -t upload` (and `puck_b` for the other). If the
+   board does not show up as a serial port, hold the button while plugging in.
+4. The **self-test** runs by itself on that first boot. Every line should read PASS or LOOK; check the LOOK lines
+   by eye (the LEDs run red, green, blue, white in order) and feel (three buzzes), then press the button when
+   asked. It runs again any time you hold the button through the start-up screen, or send `t` over the serial
+   port. A FAIL names the part to look at.
+
+![Self-test screen](firmware/docs/ui-preview.png)
+
+## 3. Put each puck together
+
+![Exploded view](docs/proto-exploded.png)
+
+1. **Inserts:** press the four heat-set inserts into the base's bosses with the iron (about 220 °C for PLA,
+   245 °C for PETG), flush with the boss tops.
+2. **Motor:** stick it into the round pocket in the floor at 2 o'clock.
+3. **Antenna:** stick the flex to the inside of the wall between 12 and 3 o'clock, below the board's level, cable
+   end at 3 o'clock.
+4. **Battery:** foam tape on the floor, Kapton on the top of the cell, cell in the middle of the floor with its
+   long side running 12 to 6 o'clock and its wires towards 5 o'clock.
+5. **Board:** lower the tested board-and-panel onto the four bosses, USB-C at 3 o'clock, the switch knob into the
+   slot at 8 o'clock. The motor plug comes up through the slot at 2 o'clock, the battery wires and the antenna
+   pigtail through the notch at 5 o'clock. Plug them in (J5, J2, J4).
+6. **Lid:** drop the cap into its bore from the inside of the lid, then lay the lid into the rebate at the top of
+   the wall, button over the button. Its window lip holds the panel down and its skirt keeps the ring centred.
+7. **Screws:** four M2.5 × 12 through the lid and the board into the inserts. Snug, not tight: the board is
+   clamped between the lid's bosses and the base's.
+
+Switch on (slide the knob away from the button, towards 9 o'clock; the dimple on the lid marks the ON end).
+Charging: the red LED shows through the pinhole at about 4 o'clock.
+
+## 4. Test as a pair
+
+Pair them (hold the button 2 s on both, release), calibrate each compass (hold 5 s, release, then wave the puck
+in a figure-eight), and take them outside: one stays, one walks away. The firmware README lists what still
+needs checking on the first real boards.
+
+## What the check says
+
+`case/proto_case.py` builds the parts from the board's own export and checks them against the populated
+board, the panel, battery, motor, antenna, screws and inserts, and proxies for the battery plug, the cables in
+the notch, the FPC fold, a USB-C plug and the GPS module at its data-sheet maximum:
+
+    proto case: 77.0 mm across, 17.5 mm tall (face at Z 8.0, bottom at Z -9.5); 0 interference(s)
+
+The closest designed gaps: lid lip 0.1 mm over the glass, lid skirt 0.13 mm over the ring, lid 0.29 mm over the
+GPS module at its tallest, lid 0.3 mm in the base's rebate and round the cap. Contacts: the bosses on the board,
+the panel on the ring's ledge, the motor in its pocket, the antenna on the wall. All four meshes are closed with
+no self-intersections.
+
+## Regenerating
+
+    FREEROUTING_JAR=/path/to/freerouting-1.9.0.jar ./regen.sh     # board, both cases, previews, build guide
+    <freecadcmd> case/proto_case.py                              # just the prototype case
+    open -n -a FreeCAD --args "$PWD/case/render_proto.py"        # its preview images
+
+The board generator also runs on Linux with KiCad 7 from the distribution's packages (it falls back to
+`/usr/share/kicad` and `/usr/bin/kicad-cli`).
+
+## Not done yet
+
+- Nothing has been built. The board, the case and the self-test are checked in software only.
+- The Ra-01H footprint is KiCad's stock Ra-01 land pattern (same package); check it against the Ra-01H drawing
+  when the first module arrives.
+- The firmware changes (self-test) were not compiled in this round: the PlatformIO registry was not reachable
+  from the build machine. Run `pio run` before flashing; the self-test screen's layout was checked in the UI
+  preview.
+- No range or RF test of the new module, and no GPS test through the 0.9 mm printed skin.
