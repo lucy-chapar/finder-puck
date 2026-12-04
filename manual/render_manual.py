@@ -92,6 +92,22 @@ def wire(points, r=0.6):
     return shape
 
 
+def tail_strip(profile, x0, w=8.0, t=0.4):
+    """The panel's tail: a strip w wide from board x x0 along a side profile [(board y, z), ...] of its underside,
+    t thick (drawn 0.4 mm, the real flex is 0.12, so it survives the renderer's depth offset)."""
+    shape = None
+    for (y0, z0), (y1, z1) in zip(profile, profile[1:]):
+        ds, dz = -(y1 - y0), z1 - z0
+        n = math.hypot(ds, dz)
+        ns, nz = -dz / n * t, ds / n * t
+        if nz < 0 or (abs(nz) < 1e-9 and ns < 0):
+            ns, nz = -ns, -nz
+        quad = [V(x0, -y0, z0), V(x0, -y1, z1), V(x0, -y1 + ns, z1 + nz), V(x0, -y0 + ns, z0 + nz), V(x0, -y0, z0)]
+        seg = Part.Face(Part.makePolygon(quad)).extrude(V(w, 0, 0))
+        shape = seg if shape is None else shape.fuse(seg)
+    return shape
+
+
 def make_helpers(doc):
     s = bc.sector
     # Foam under the ring: one C-shaped piece, open from the ESP32 gap round to the chin gap.
@@ -100,15 +116,12 @@ def make_helpers(doc):
     gasket = bc.annulus(16.25, 17.5, bc.Z_PANEL_TOP, bc.Z_CRYSTAL)
     pad = Part.makeBox(34.5, 52.0, 0.5, V(CX - 17.25, CY - 26.0, bc.Z_FLOOR))
     sheet = Part.makeBox(36.0, 52.0, 0.2, V(CX - 18.0, CY - 26.0, bc.Z_FLOOR + 0.5 + 5.3))
-    chin = CY - bc.PANEL["chin_reach"] + bc.BY            # case y of the chin end (-20.3)
-    pads_y = -(bc.F["fpc_tab"][1] + 1.4)                  # the pad row, board y 52 -> case y -52
-    # Drawn 0.4 mm thick (the real flex is 0.1) so it survives the renderer's depth offset on the board.
-    flat = Part.makeBox(9.0, 7.5, 0.4, V(CX - 4.5, chin - 4.2, 0.0))           # tail, out past the chin
-    for i in range(12):                                                      # the 12 fingers on the pads
-        x = CX + (i - 5.5) * 0.7
-        flat = flat.fuse(Part.makeBox(0.4, 2.6, 0.4, V(x - 0.2, pads_y - 1.3, 0.0)))
-    fold = Part.makeBox(9.0, 0.4, bc.LEDGE_Z - 0.4, V(CX - 4.5, chin - 0.4, 0.4))
-    fold = fold.fuse(Part.makeBox(9.0, 6.0, 0.4, V(CX - 4.5, chin - 0.4, 0.0)))
+    # The panel's tail, from J3's mouth near 12 o'clock over the LoRa module's can to the chin: lying across the
+    # board while the panel stands on its chin (FPCflat), and folded back under the panel (FPCfold).
+    jx = bc.F["fpc"]["connector"][0] - 4.0
+    chin = bc.PANEL["chin_reach"]
+    flat = tail_strip([(24.6, 0.9), (26.8, 0.9), (30.2, 3.25), (46.0, 3.25), (48.2, 0.6), (chin, 0.6)], jx)
+    fold = tail_strip([(24.6, 0.9), (26.8, 0.9), (30.2, 3.45), (chin + 1.6, 3.45), (chin + 1.6, 5.0), (chin, 5.0)], jx)
     # Leads: motor up through H5; antenna pigtail along the floor and, with the battery lead, up through the notch.
     h5 = bc.pt(*bc.F["motor"]["lead_hole"])
     j5 = bc.pt(*bc.F["motor"]["connector"])
@@ -271,14 +284,15 @@ def scenes():
     s["anchors"]["ring_gap"] = at(270, 18.4, 22.0 + 2.0)
     S["s06"] = s
     S["s06_mag"] = dict(show=state(5), at=at(270, 18.0, 2.0), height=20.0)
-    # Step 7: solder the panel standing on its chin.
+    # Step 7: with the panel standing on its chin, plug its tail into J3 near 12 o'clock.
+    jx, jy = F["fpc"]["connector"]
     s = dict(show=state(5), move={"Panel": tilt(80)}, anchors={}, view="iso", W=STEP_W, H=STEP_H)
-    s["show"].update(Panel="tealglass", FPCflat="teal")     # see-through, so the flex on the pads shows
-    s["anchors"]["fpc_from"] = V(CX, CY - 16.0, 9.0)
-    s["anchors"]["fpc_to"] = V(CX, CY - 16.0, 0.6)
+    s["show"].update(Panel="tealglass", FPCflat="teal")     # see-through, so the tail on the board shows
+    s["anchors"]["fpc_from"] = pt(jx, jy + 12.0, 6.0)
+    s["anchors"]["fpc_to"] = pt(jx, jy + 4.0, 1.4)
     S["s07"] = s
-    # Seen from straight above with the panel hidden: the 12 fingers on the pads, the two locating holes.
-    mag = dict(show=state(5), move={}, at=V(CX, CY - 18.0, 0.0), height=16.0, view="top")
+    # Seen from straight above with the panel hidden: the tail's end in J3.
+    mag = dict(show=state(5), move={}, at=pt(jx, jy + 2.0, 0.0), height=16.0, view="top")
     mag["show"]["FPCflat"] = "teal"
     S["s07_mag"] = mag
     # Step 8: fold the panel down.

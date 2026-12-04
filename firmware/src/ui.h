@@ -55,4 +55,7 @@ struct UiState {
 bool uiBegin();                 // false if the frame buffer couldn't be allocated
 void uiDraw(const UiState &s);
 void uiBoot(const char *label, uint32_t id, const char *problems, bool buildTimePairing);
-void uiPower(bool on);          // backlight + panel sleep
+void uiPower(bool on);
+// Self-test checklist: one line per test with a result and a short detail.
+enum { SELFTEST_PENDING = -1, SELFTEST_FAIL = 0, SELFTEST_PASS = 1, SELFTEST_LOOK = 2 };
+void uiSelfTest(const char *const *names, const int8_t *results, const char (*details)[16], int n, const char *footer);          // backlight + panel sleep

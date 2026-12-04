@@ -25,11 +25,14 @@ OUT = os.path.join(PUCK, "lib", "3dmodels")
 # Parts with real models in lib/3dmodels (ESP32, GPS, USB-C, WS2812B) are not listed:
 # this script must never overwrite those files.
 MODELS = {
-    # 16 x 16 mm module PCB with its shield can; overall height taken as 2.4 mm.
-    "HOPERF_RFM9XW_SMD": [(-8.0, -8.0, 8.0, 8.0, 0.0, 1.0), (-6.8, -7.2, 6.8, 6.2, 1.0, 2.4)],
+    # Ai-Thinker Ra-01H: 16 x 17 mm module PCB with a shield can, 3.2 mm overall (Ra-01H specification).
+    "Ai-Thinker-Ra-01-LoRa": [(-8.0, -8.5, 8.0, 8.5, 0.0, 1.0), (-7.0, -7.5, 7.0, 7.5, 1.0, 3.2)],
     # JST SH side-entry 2-pin, 4.0 x 4.25 x 2.9 mm, opening on +Y.
     "JST_SH_SM02B-SRSS-TB_1x02-1MP_P1.00mm_Horizontal": [(-2.0, -1.675, 2.0, 2.575, 0.0, 2.9)],
     "JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal": [(-4.0, -1.5, 4.0, 4.6, 0.0, 4.5)],
+    # HDGC 0.5K-DX-15PWB panel connector: 12.9 x 5.25 x 2.0 mm with its lid closed, contacts out at -Y (maker's drawing).
+    "FPC_HDGC_0.5K-DX-15PWB_1x15-1MP_P0.50mm_Bottom": [(-6.45, -0.73, 6.45, 4.52, 0.0, 2.0),
+                                                        (-3.65, -1.39, 3.65, -0.73, 0.0, 0.3)],
 }
 
 

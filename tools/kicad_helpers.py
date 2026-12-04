@@ -47,6 +47,10 @@ KICAD = "/Applications/KiCad/KiCad.app/Contents"
 KICAD_CLI = os.path.join(KICAD, "MacOS", "kicad-cli")
 STOCK_SYM = os.path.join(KICAD, "SharedSupport", "symbols")
 STOCK_FP = os.path.join(KICAD, "SharedSupport", "footprints")
+if not os.path.exists(KICAD) and os.path.exists("/usr/share/kicad"):   # KiCad 7 from a Linux package
+    KICAD_CLI = "/usr/bin/kicad-cli"
+    STOCK_SYM = "/usr/share/kicad/symbols"
+    STOCK_FP = "/usr/share/kicad/footprints"
 MODELS = "${KICAD6_3DMODEL_DIR}"
 
 TITLE = "Digital Sand Toy - ESP32 Carrier"

@@ -10,7 +10,8 @@
 // Button: press = beacon on/off (both pucks), double press = vibration on/off,
 // hold 2 s = pairing, hold 5 s = compass calibration.
 // Serial (USB, 115200): r = raw sensor stream, c = calibrate, p = pair,
-// f = forget pairing, i = info.
+// f = forget pairing, i = info, t = self-test.
+// Self-test: runs on the first boot after flashing, or hold the button through the start-up screen.
 
 #include <Adafruit_NeoPixel.h>
 #include <Arduino.h>
@@ -23,6 +24,7 @@
 #include "compass.h"
 #include "config.h"
 #include "link.h"
+#include "selftest.h"
 #include "ui.h"
 
 #ifndef PUCK_LABEL
@@ -472,6 +474,7 @@ static void handleSerial() {
       case 'p': startPairing(); break;
       case 'f': forgetPairing(); break;
       case 'i': printInfo(); break;
+      case 't': selfTestRun(leds, radioOk); break;
     }
   }
   static uint32_t lastRaw = 0;
@@ -520,6 +523,9 @@ void setup() {
   if (!displayOk) Serial.println("display: no memory for the frame buffer");
   printInfo();
   delay(1500);
+  // Bench self-test: on the first boot of a freshly flashed board (empty NVS), or when the button is held at
+  // the end of the start-up screen.  (Holding it before power-up enters the ROM's download mode instead.)
+  if (boots == 1 || digitalRead(PIN_BUTTON) == LOW) selfTestRun(leds, radioOk);
 }
 
 void loop() {

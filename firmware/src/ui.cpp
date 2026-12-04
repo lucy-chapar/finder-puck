@@ -352,3 +352,25 @@ void uiBoot(const char *label, uint32_t id, const char *problems, bool buildTime
               problems[0] ? RED : ORANGE);
   present();
 }
+
+void uiSelfTest(const char *const *names, const int8_t *results, const char (*details)[16], int n,
+                const char *footer) {
+  if (!ready) return;
+  canvas.fillScreen(BG);
+  canvas.drawCircle(CX, CY, RING + 8, GRID);
+  text("Self-test", CX, 26, &lgfx::fonts::Font2, ORANGE);
+  // The screen is round: a 14 px line pitch from y 48 keeps ten lines (and their left ends) inside the circle.
+  for (int i = 0; i < n; i++) {
+    int y = 48 + i * 14;
+    const char *r = results[i] == SELFTEST_PASS ? "PASS" : results[i] == SELFTEST_FAIL ? "FAIL"
+                    : results[i] == SELFTEST_LOOK ? "LOOK" : "...";
+    uint16_t c = results[i] == SELFTEST_PASS ? TEXT : results[i] == SELFTEST_FAIL ? RED
+                 : results[i] == SELFTEST_LOOK ? YELLOW : TEXT_DIM;
+    text(names[i], 36, y, &lgfx::fonts::Font0, TEXT, lgfx::middle_left);
+    text(r, 92, y, &lgfx::fonts::Font0, c, lgfx::middle_left);
+    text(details[i], 124, y, &lgfx::fonts::Font0, TEXT_DIM, lgfx::middle_left);
+  }
+  if (footer) text(footer, CX, 200, &lgfx::fonts::Font2, ORANGE);
+  present();
+}
+

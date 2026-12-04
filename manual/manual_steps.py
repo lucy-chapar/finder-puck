@@ -31,7 +31,7 @@ PARTS = {
     "door":    ("printed", "USB-C door", 1, "black", "card_door"),
     "swplug":  ("printed", "Switch plug", 1, "TPU 85A–95A, black", "card_swplug"),
     "board":   ("electronics", "Assembled board", 1, "factory-assembled PCB", "card_board"),
-    "panel":   ("electronics", "Round display", 1, "1.28″ GC9A01, bare panel", "card_panel"),
+    "panel":   ("electronics", "Round display", 1, "1.28″ GC9A01A, BuyDisplay ER-TFT1.28-3", "card_panel"),
     "crystal": ("electronics", "Crystal", 1, "Ø37.5 × 1.0 mm glass", "card_crystal"),
     "battery": ("electronics", "LiPo cell", 1, "503450, 28 AWG leads, JST PH", "card_battery"),
     "motor":   ("electronics", "Vibration motor", 1, "Ø10 mm coin, JST SH lead", "card_motor"),
@@ -80,13 +80,14 @@ BEFORE = (
                 "a washer under each bolt head, the O-ring on the cap, the crystal and lid gaskets, the door slid shut "
                 "and the switch plug pushed fully home. Cut the seam seal with a compass cutter; print "
                 "case/finder_puck_gaskets.svg at 100 % and cut the lid, crystal and door gaskets along it."),
-    ("Panel first", "Buy two panels. Before anything else, look at the flex: after it folds under the glass, pin 1 "
-                    "must land on the 3 o'clock side of the board's pads. If yours is mirrored, the board needs "
-                    "regenerating with FPC_PIN1_RIGHT flipped, not a different fold."),
-    ("Battery", "The cell is live whatever the switch does. It is plugged in only after the soldering (step 9), "
+    ("Panel", "The tail's contacts are on the display side, so with the panel standing on its chin, glass towards "
+              "the button, they face down into the connector near 12 o'clock. Put a piece of Kapton tape on the "
+              "radio's metal can first: the tail lies on it. This matches both makers' drawings; no trial fit is "
+              "needed."),
+    ("Battery", "The cell is live whatever the switch does. It is plugged in only after the panel (step 9), "
                 "and the insulation sheet goes on it before the board. Check the lead's polarity with the meter; "
                 "many cells are wired the other way round."),
-    ("Iron", "220 °C for the inserts, 320 °C with plenty of flux for the 0.7 mm flex. Clean with alcohol."),
+    ("Iron", "220 °C for the inserts. Nothing else is soldered."),
     ("Compass", "Keep steel away from the compass: aluminium bolts only, no steel screws or magnets near the puck."),
 )
 
@@ -113,19 +114,19 @@ STEPS = (
     dict(scene="s05", parts=[],
          arrows=[],
          mags=[("s05_mag_j5", "j5", "tr", "motor"), ("s05_mag_j4", "j4", "br", "antenna")],
-         note="Plug the motor into its socket and click the pigtail onto the antenna socket. The battery stays unplugged until the panel is soldered."),
+         note="Plug the motor into its socket and click the pigtail onto the antenna socket. The battery stays unplugged until the panel is in."),
     dict(scene="s06", parts=[("foamring", 1), ("ring", 1)],
          arrows=[("foam_from", "foam_to", "straight"), ("ring_from", "ring_to", "straight")],
          mags=[("s06_mag", "ring_gap", "tr", "")],
-         note="The opening in the ring faces the button (6 o'clock); the solder pads stay reachable through it."),
+         note="The opening in the ring faces the button (6 o'clock), where the panel's tail passes."),
     dict(scene="s07", parts=[("panel", 1)],
          arrows=[("fpc_from", "fpc_to", "straight")],
-         mags=[("s07_mag", "fpc_to", "tl", "pin 1 →")],
-         note="Stand the panel on its chin and lay the flex on the pads: pin 1 on the right as you look from the button side (use the loupe). Tack both ends, solder the 12 fingers, clean with alcohol.", tool="iron"),
+         mags=[("s07_mag", "fpc_to", "tl", "contacts down")],
+         note="Stand the panel on its chin, glass towards the button, and lay its tail across the board to the connector near 12 o'clock. Lift the connector's lid, slide the tail's stiff end straight in until it stops, press the lid down."),
     dict(scene="s08", parts=[],
          arrows=[("fold_from", "fold_to", "curved")],
          mags=[],
-         note="Fold the panel down onto the ledge. The flex bends once, under the glass; never crease it."),
+         note="Fold the panel down onto the ledge. The tail folds back in one easy loop outside the chin; never crease it."),
     dict(scene="s09", parts=[],
          arrows=[("blead_from", "blead_to", "straight")],
          mags=[("s09_mag_j2", "j2", "tl", "battery  +  –")],
