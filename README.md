@@ -302,8 +302,9 @@ footprint. `make_models.py` refuses to overwrite a real model.
   table (SOT-23 −90°, USB-C 180°, WS2812B-2020 90°, JST PH 180°) puts the transistors, USB-C, LEDs and both JST
   connectors wrong for these parts. The corrections belong to the LCSC parts, not the packages: re-derive a
   line when a part number changes. Gerbers, drills and the CPL share the drill/place origin. Order with
-  JLCPCB's standard 0.3 mm minimum via hole (the vias are 0.3/0.5 mm); tell them the switch knob (2 mm at
-  245°) protrudes past the round outline and that the notch at 304° is intended.
+  JLCPCB's standard 0.3 mm minimum via hole (the vias are 0.3/0.5 mm) and edge rails that JLCPCB adds and
+  removes before delivery; tell them the switch knob (2 mm at 245°) and the USB-C shell protrude past the round
+  outline and that the notch at 304° is intended.
 - **Bolts:** M2.5 × 12 socket cap, aluminium (non-magnetic, matters for the compass 7 mm from one of them),
   into Ruthex RX-M2.5x5.7 inserts (Ø4.6 knurl, 4.0 mm hole; the shell has 4.2). Print a hole coupon
   (4.1/4.2/4.3 mm) before trusting the insert holes.
